@@ -15,6 +15,7 @@ import { FavoritesTransfer } from "@/components/tracker/favorites-transfer";
 import { TIME_RATES, setSimRate, simNow, useSimRate } from "@/lib/sim-clock";
 import { getISSPosition } from "@/lib/stellun-data.functions";
 import { SceneSkeleton, SceneBootOverlay } from "@/components/site/page-skeleton";
+import { orbitClass, type OrbitClass } from "@/lib/orbit-class";
 
 // three.js is browser-only; the globe mounts after hydration.
 const TrackerGlobe = lazy(() => import("@/components/tracker/tracker-globe"));
@@ -52,7 +53,7 @@ export const Route = createFileRoute("/tracker/")({
 
 
 
-type RegimeId = "stations" | "leo" | "meo" | "geo" | "sso" | "debris";
+type RegimeId = "stations" | "active" | "leo" | "meo" | "geo" | "heo" | "sso" | "debris";
 
 type GroupDef = { id: SatGroup; label: string; color: string; blurb: string };
 
@@ -61,10 +62,11 @@ type RegimeDef = {
   label: string;
   altScale: number;
   pointSize: number;
+  orbit?: OrbitClass;
   groups: GroupDef[];
 };
 
-const REGIMES: RegimeDef[] = [
+const LEGACY_REGIMES: RegimeDef[] = [
   {
     id: "stations" as RegimeId, // temporarily widen type below
     label: "Stations",
@@ -216,7 +218,29 @@ const REGIMES: RegimeDef[] = [
   },
 ];
 
-const ALL_GROUPS: GroupDef[] = REGIMES.flatMap((r) => r.groups);
+const ALL_GROUPS: GroupDef[] = LEGACY_REGIMES.flatMap((r) => r.groups);
+
+const pick = (id: SatGroup): GroupDef => {
+  const g = ALL_GROUPS.find((x) => x.id === id);
+  if (!g) throw new Error(`Unknown satellite group: ${id}`);
+  return g;
+};
+const legacy = (id: RegimeId): RegimeDef => LEGACY_REGIMES.find((r) => r.id === id) ?? LEGACY_REGIMES[0]!;
+
+// Orbit tabs list the groups that have satellites in that orbit. The satellites shown are then
+// filtered by their own orbit (orbitClass), so a mixed group only appears under the orbits it is in.
+const REGIMES: RegimeDef[] = [
+  { id: "stations", label: "Stations", altScale: legacy("stations").altScale, pointSize: legacy("stations").pointSize, groups: [pick("stations")] },
+  { id: "active", label: "Active satellites", altScale: legacy("leo").altScale, pointSize: legacy("leo").pointSize, groups: [pick("active")] },
+  { id: "leo", label: "LEO", orbit: "LEO", altScale: legacy("leo").altScale, pointSize: legacy("leo").pointSize,
+    groups: (["starlink", "iridium-NEXT", "resource", "weather", "science", "sso", "cosmos-2251-debris", "iridium-33-debris", "19820"] as SatGroup[]).map(pick) },
+  { id: "meo", label: "MEO", orbit: "MEO", altScale: legacy("meo").altScale, pointSize: legacy("meo").pointSize,
+    groups: (["gps-ops", "galileo", "glo-ops", "beidou"] as SatGroup[]).map(pick) },
+  { id: "geo", label: "GEO", orbit: "GEO", altScale: legacy("geo").altScale, pointSize: legacy("geo").pointSize,
+    groups: (["geo", "weather", "beidou"] as SatGroup[]).map(pick) },
+  { id: "heo", label: "HEO", orbit: "HEO", altScale: legacy("meo").altScale, pointSize: legacy("meo").pointSize,
+    groups: (["weather"] as SatGroup[]).map(pick) },
+];
 function findGroupDef(id: SatGroup): GroupDef | undefined {
   return ALL_GROUPS.find((g) => g.id === id);
 }
@@ -400,14 +424,39 @@ function TrackerPage() {
     if (mounted && !query.isPending) setBooted(true);
   }, [mounted, query.isPending]);
   const groupMeta = findGroupDef(group) ?? ALL_GROUPS[0]!;
-  const regimeDef = findRegimeDef(group) ?? REGIMES[0]!;
+  // The orbit tab is chosen explicitly, so a group that sits in two orbits does not jump the tab.
+  const [regimeId, setRegimeId] = useState<RegimeId>(() => findRegimeDef(group)?.id ?? "leo");
+  const regimeDef = REGIMES.find((r) => r.id === regimeId) ?? REGIMES[0]!;
   const currentRegime = regimeDef.id;
 
-  const tles = useMemo(() => {
+  const allTles = useMemo(() => {
     if (!query.data?.data) return [];
     // Full CelesTrak group — no artificial display caps.
     return parseOMMArray(query.data.data);
   }, [query.data]);
+
+  // Show only the satellites that are actually in this orbit (stations and active are not filtered).
+  const tles = useMemo(() => {
+    if (!regimeDef.orbit) return allTles;
+    return allTles.filter((t) => orbitClass(t.meanMotion, t.ecc) === regimeDef.orbit);
+  }, [allTles, regimeDef.orbit]);
+
+  // Loading: the 3D view shows a loader until a switch has finished rendering, instead of freezing.
+  const switchKey = `${group}|${regimeId}`;
+  const [readyKey, setReadyKey] = useState<string | null>(null);
+  const sceneReady = readyKey === switchKey;
+  useEffect(() => {
+    if (query.isPlaceholderData || query.isPending) return;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setReadyKey(switchKey));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [switchKey, query.isPlaceholderData, query.isPending, tles]);
+  const loadingScene = !sceneReady || query.isPlaceholderData === true;
 
   // Default the selection to the ISS whenever the group changes.
   useEffect(() => {
@@ -645,6 +694,8 @@ function TrackerPage() {
                 aria-selected={currentRegime === r.id}
                 className={`regime-tab ${currentRegime === r.id ? "regime-tab-active" : ""}`}
                 onClick={() => {
+                  setRegimeId(r.id);
+                  setResetKey((k) => k + 1);
                   const first = r.groups[0]!;
                   setGroup(first.id);
                   setFilter("");
@@ -787,6 +838,13 @@ function TrackerPage() {
                 </Suspense>
               ) : null}
 
+              {loadingScene ? <SceneBootOverlay label={`Loading ${regimeDef.label}…`} /> : null}
+              {!loadingScene && tles.length === 0 ? (
+                <div className="trk-empty" role="status">
+                  No satellites from this group are in {regimeDef.label} right now.
+                </div>
+              ) : null}
+
               {expanded ? hud : null}
 
               {tles.length > 0 && (
@@ -869,7 +927,7 @@ function TrackerPage() {
               ) : (
                 <div className="glass glass-card side-card">
                   <div className="side-item-top">
-                    <h3 aria-live="polite">{selected ? selected.name : "Live constellation"}</h3>
+                    <h3 aria-live="polite">{loadingScene ? "Loading…" : selected ? selected.name : "Live constellation"}</h3>
                     <span className="side-item-actions">
                       {selected ? (
                         <FavButton
@@ -887,7 +945,9 @@ function TrackerPage() {
                       ) : null}
                     </span>
                   </div>
-                  {selected ? (
+                  {loadingScene ? (
+                      <TrackerDetailSkeleton />
+                    ) : selected ? (
                     <>
                       <SatelliteDetail key={selected.noradId} tle={selected} />
                       <div className="side-title" style={{ marginTop: 14 }}>
@@ -1082,4 +1142,14 @@ function TrackerPage() {
     </main>
   );
                 }
-      
+
+function TrackerDetailSkeleton() {
+  return (
+    <div className="trk-skel" aria-busy="true" aria-label="Loading details">
+      <span className="trk-skel-bar trk-skel-title" />
+      <span className="trk-skel-bar" />
+      <span className="trk-skel-bar trk-skel-short" />
+      <span className="trk-skel-block" />
+    </div>
+  );
+}
