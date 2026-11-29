@@ -15,6 +15,7 @@ import { MAX_FOCUS, MAX_NOTES, useStudyWorkspaces } from "@/lib/study-workspace"
 import { askStellun } from "@/lib/reader-ask";
 import { buildExcerpt, indexBook, type BookIndex } from "@/lib/book-context";
 import { readDocx, readPptx } from "@/lib/office-text";
+import { OfficeView } from "@/components/academy/office-view";
 import {
   clearHighlightsFor,
   migrateLegacyHighlights,
@@ -61,7 +62,8 @@ type Item = { text: string; left?: number; top?: number; width?: number; height?
 type Token = { text: string; para: number };
 type LoadedDoc =
   | { kind: "pdf"; pdf: PdfDoc; index: BookIndex }
-  | { kind: "text"; tokens: Token[]; index: BookIndex };
+  | { kind: "text"; tokens: Token[]; index: BookIndex }
+  | { kind: "office"; officeKind: "docx" | "pptx"; buffer: ArrayBuffer; index: BookIndex };
 type Sel = { anchor: number; focus: number } | null;
 type Panel = "ask" | "highlights" | "notes" | "plan" | "checklist" | "focus";
 
@@ -254,8 +256,14 @@ function WorkspaceReader({ workspaceId }: { workspaceId: string }) {
           setPageNo(1);
         } else {
           const buffer = await rec.blob.arrayBuffer();
+          const renderCopy = buffer.slice(0);
           const parsed = rec.kind === "docx" ? await readDocx(buffer) : await readPptx(buffer);
-          setDoc({ kind: "text", tokens: tokenize(parsed.text), index: indexBook(parsed.sources) });
+          setDoc({
+            kind: "office",
+            officeKind: rec.kind === "docx" ? "docx" : "pptx",
+            buffer: renderCopy,
+            index: indexBook(parsed.sources),
+          });
           setPageNo(1);
         }
         setZoom(rec.zoom || 1);
@@ -634,6 +642,11 @@ function WorkspaceReader({ workspaceId }: { workspaceId: string }) {
 
       <div className="ac-split" data-panel={doc && panelOpen ? "open" : "closed"}>
         <section className="ac-reader" aria-label="Reading area" ref={sectionRef}>
+          {current && (
+            <div className="ac-reader-namebar">
+              <span className="ac-reader-name" title={current.name}>{current.name}</span>
+            </div>
+          )}
           <div className="ac-shelfbar" role="list" aria-label="Books in this workspace">
             {library.books.map((b) => (
               <div key={b.id} role="listitem" className={`ac-bookchip${b.id === bookId ? " is-open" : ""}`}>
@@ -769,6 +782,8 @@ function WorkspaceReader({ workspaceId }: { workspaceId: string }) {
               </div>
             </>
           )}
+
+          {doc?.kind === "office" && <OfficeView kind={doc.officeKind} buffer={doc.buffer} />}
 
           {doc?.kind === "text" && (
             <>

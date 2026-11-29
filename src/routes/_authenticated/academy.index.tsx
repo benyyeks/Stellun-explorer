@@ -196,7 +196,7 @@ function AcademyDashboard() {
   };
 
   return (
-    <div className="ac-page">
+    <div className="ac-page ac-page--dash">
       <section className="ac-hero" aria-labelledby="academy-welcome">
         <OrbitArt />
         <div className="ac-hero-copy">

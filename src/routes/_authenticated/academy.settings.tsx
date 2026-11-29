@@ -57,7 +57,7 @@ function AcademySettingsPage() {
   const [section, setSection] = useState<SectionId>("goals");
 
   return (
-    <div className="ac-page">
+    <div className="ac-page ac-page--settings">
       <div className="ac-top">
         <div>
           <h1 className="ac-title">Academy settings</h1>
@@ -253,28 +253,33 @@ function ReadingSection() {
 
 function DisplaySection() {
   const [prefs, save] = useAcademyPrefs();
-  const options: { id: AcademyAppearance; label: string }[] = [
-    { id: "light", label: "Light" },
-    { id: "dark", label: "Dark" },
-    { id: "system", label: "System" },
+  const tiles: { id: AcademyAppearance; label: string; hint: string }[] = [
+    { id: "light", label: "Light", hint: "Bright glass" },
+    { id: "dark", label: "Dark", hint: "Night glass" },
+    { id: "system", label: "Match device", hint: "Follows your phone" },
   ];
   return (
     <section className="ac-card" aria-labelledby="display-h">
       <h2 id="display-h" className="ac-h2">Display</h2>
-      <div className="ac-setting">
-        <div>
-          <div className="ac-setting-label" id="appearance-label">Appearance</div>
-          <div className="ac-setting-help">
-            Applies to the Academy. Follows the device setting unless you choose one.
-          </div>
-        </div>
-        <div className="ac-seg" role="group" aria-labelledby="appearance-label">
-          {options.map((o) => (
-            <button key={o.id} type="button" aria-pressed={prefs.appearance === o.id} onClick={() => save({ appearance: o.id })}>
-              {o.label}
-            </button>
-          ))}
-        </div>
+      <p className="ac-setting-help" style={{ marginTop: 0 }}>
+        Applies to the Academy. Match device follows your phone or computer.
+      </p>
+      <div className="ac-theme-tiles" role="group" aria-label="Appearance">
+        {tiles.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`ac-theme-tile ac-theme-tile--${t.id}`}
+            aria-pressed={prefs.appearance === t.id}
+            onClick={() => save({ appearance: t.id })}
+          >
+            <span className="ac-theme-preview" aria-hidden="true">
+              <span className="ac-theme-preview-glass" />
+            </span>
+            <span className="ac-theme-label">{t.label}</span>
+            <span className="ac-theme-hint">{t.hint}</span>
+          </button>
+        ))}
       </div>
     </section>
   );
