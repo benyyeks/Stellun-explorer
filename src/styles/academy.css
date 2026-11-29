@@ -2938,3 +2938,25 @@
   backdrop-filter: blur(20px) saturate(1.4);
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
+
+/* Academy theme: the choice covers the whole page, including the margin around the Academy */
+.ac-shell { min-height: 100dvh; background-color: var(--ac-canvas); }
+html:has(.ac-shell[data-academy-theme="light"]) { background-color: #f2f0ea; }
+html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
+@media (prefers-color-scheme: dark) {
+  html:has(.ac-shell[data-academy-theme="system"]) { background-color: #16140f; }
+}
+@media (prefers-color-scheme: light) {
+  html:has(.ac-shell[data-academy-theme="system"]) { background-color: #f2f0ea; }
+}
+
+/* Academy notifications */
+.ac-notice-stack { display: grid; gap: 10px; margin: 12px 0; }
+.ac-notice {
+  display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid rgba(128, 128, 128, 0.3); background: var(--ac-surface);
+}
+.ac-notice-title { font-weight: 600; }
+.ac-notice-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.ac-setting-time { min-width: 120px; }
+
