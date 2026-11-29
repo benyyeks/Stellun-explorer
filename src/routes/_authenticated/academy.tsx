@@ -1,7 +1,13 @@
+import { useEffect } from "react";
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import "@/styles/academy.css";
 import { useAcademyPrefs } from "@/lib/academy-prefs";
 import { useStudyWorkspaces } from "@/lib/study-workspace";
+import { useAuth } from "@/hooks/use-auth";
+import { startAcademySync } from "@/lib/academy-sync";
+import { runNotificationChecks } from "@/lib/academy-notify";
+import { NoticeStack } from "@/components/academy/notice-stack";
+import { useRef } from "react";
 
 /**
  * Academy layout
@@ -42,8 +48,27 @@ const NAV = [
 
 function AcademyLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Keep the current page visible on the horizontal menu bar (small screens).
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>(".ac-nav [aria-current='page']");
+    el?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [pathname]);
   const [prefs] = useAcademyPrefs();
   const { workspaces } = useStudyWorkspaces();
+  const { user: academyUser } = useAuth();
+  const academyUserId = academyUser?.id ?? null;
+  const workspacesRef = useRef(workspaces);
+  workspacesRef.current = workspaces;
+  useEffect(() => {
+    if (!academyUserId) return;
+    return startAcademySync(academyUserId);
+  }, [academyUserId]);
+  useEffect(() => {
+    const run = () => runNotificationChecks(workspacesRef.current);
+    run();
+    const timer = window.setInterval(run, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const match = pathname.match(/^\/academy\/(workspace|flashcards)\/([^/]+)/);
   const kind = match ? match[1] : null;
@@ -75,6 +100,7 @@ function AcademyLayout() {
                 <Link
                   to={item.to}
                   className="ac-nav-link"
+                  activeOptions={{ exact: Boolean(item.end) }}
                   aria-current={isActive(item.to, item.end) ? "page" : undefined}
                 >
                   {item.label}
@@ -93,6 +119,7 @@ function AcademyLayout() {
       </aside>
 
       <div className="ac-main">
+        <NoticeStack />
         <Outlet />
       </div>
     </div>

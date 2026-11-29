@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { browserPermission, requestBrowserPermission } from "@/lib/academy-notify";
 import { useEffect, useState } from "react";
 import {
   TRACKS,
@@ -61,7 +62,7 @@ function AcademySettingsPage() {
         <div>
           <h1 className="ac-title">Academy settings</h1>
           <p className="ac-sub">
-            Set up how the Academy works for you. Changes save as you make them, in this browser.
+            Set up how the Academy works for you. Changes save to your account and sync across your devices.
           </p>
         </div>
       </div>
@@ -73,7 +74,10 @@ function AcademySettingsPage() {
               key={s.id}
               type="button"
               aria-current={section === s.id ? "true" : undefined}
-              onClick={() => setSection(s.id)}
+              onClick={() => {
+                setSection(s.id);
+                document.getElementById(`sec-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
             >
               {s.label}
             </button>
@@ -81,11 +85,11 @@ function AcademySettingsPage() {
         </nav>
 
         <div className="ac-section-stack">
-          {section === "goals" && <GoalsSection />}
-          {section === "reading" && <ReadingSection />}
-          {section === "display" && <DisplaySection />}
-          {section === "notifications" && <NotificationsSection />}
-          {section === "data" && <DataSection />}
+          <div id="sec-goals"><GoalsSection /></div>
+          <div id="sec-reading"><ReadingSection /></div>
+          <div id="sec-display"><DisplaySection /></div>
+          <div id="sec-notifications"><NotificationsSection /></div>
+          <div id="sec-data"><DataSection /></div>
         </div>
       </div>
     </div>
@@ -250,33 +254,23 @@ function ReadingSection() {
 function DisplaySection() {
   const [prefs, save] = useAcademyPrefs();
   const options: { id: AcademyAppearance; label: string }[] = [
-    { id: "system", label: "Match device" },
     { id: "light", label: "Light" },
     { id: "dark", label: "Dark" },
+    { id: "system", label: "System" },
   ];
-
   return (
     <section className="ac-card" aria-labelledby="display-h">
-      <h2 id="display-h" className="ac-h2">
-        Display
-      </h2>
+      <h2 id="display-h" className="ac-h2">Display</h2>
       <div className="ac-setting">
         <div>
-          <div className="ac-setting-label" id="appearance-label">
-            Appearance
-          </div>
+          <div className="ac-setting-label" id="appearance-label">Appearance</div>
           <div className="ac-setting-help">
-            Applies to the Academy only. Match device follows your phone or computer setting.
+            Applies to the Academy. Follows the device setting unless you choose one.
           </div>
         </div>
         <div className="ac-seg" role="group" aria-labelledby="appearance-label">
           {options.map((o) => (
-            <button
-              key={o.id}
-              type="button"
-              aria-pressed={prefs.appearance === o.id}
-              onClick={() => save({ appearance: o.id })}
-            >
+            <button key={o.id} type="button" aria-pressed={prefs.appearance === o.id} onClick={() => save({ appearance: o.id })}>
               {o.label}
             </button>
           ))}
@@ -309,24 +303,38 @@ function Switch({
 
 function NotificationsSection() {
   const [prefs, save] = useAcademyPrefs();
+  const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
+  useEffect(() => setPermission(browserPermission()), []);
+
   const rows: {
     key: "remindersOn" | "achievementAlerts" | "weeklySummary";
     label: string;
     help: string;
   }[] = [
-    { key: "remindersOn", label: "Learning reminders", help: "A reminder at your usual study time." },
-    { key: "achievementAlerts", label: "Milestone alerts", help: "When you reach a milestone." },
-    { key: "weeklySummary", label: "Weekly summary", help: "A short summary of the week." },
+    { key: "remindersOn", label: "Learning reminders", help: "A reminder once a day, at the time you set below." },
+    { key: "achievementAlerts", label: "Achievement alerts", help: "When every item in a workspace checklist is done." },
+    { key: "weeklySummary", label: "Weekly summary", help: "A short summary on Sunday evenings." },
   ];
+
+  const allow = async () => {
+    const result = await requestBrowserPermission();
+    setPermission(result);
+  };
+
+  const permissionText =
+    permission === "granted"
+      ? "Allowed. Alerts also show outside the page while the site is open."
+      : permission === "denied"
+        ? "Blocked in your browser settings. Alerts still show inside the Academy."
+        : permission === "unsupported"
+          ? "This browser does not show notifications. Alerts show inside the Academy."
+          : "Not allowed yet.";
 
   return (
     <section className="ac-card" aria-labelledby="notif-h">
-      <h2 id="notif-h" className="ac-h2">
-        Notifications
-      </h2>
+      <h2 id="notif-h" className="ac-h2">Notifications</h2>
       <p className="ac-setting-help" style={{ marginTop: 0 }}>
-        These choices are saved in this browser. Email and phone alerts are not connected yet, so
-        nothing is sent for now.
+        Alerts appear at the top of the Academy. Email and phone push are not connected yet.
       </p>
       {rows.map((r) => (
         <div key={r.key} className="ac-setting">
@@ -341,6 +349,32 @@ function NotificationsSection() {
           />
         </div>
       ))}
+      {prefs.remindersOn ? (
+        <div className="ac-setting">
+          <div>
+            <div className="ac-setting-label">Reminder time</div>
+            <div className="ac-setting-help">Your usual study time.</div>
+          </div>
+          <input
+            className="ac-input ac-setting-time"
+            type="time"
+            aria-label="Reminder time"
+            value={prefs.reminderTime}
+            onChange={(e) => save({ reminderTime: e.target.value })}
+          />
+        </div>
+      ) : null}
+      <div className="ac-setting">
+        <div>
+          <div className="ac-setting-label">Browser alerts</div>
+          <div className="ac-setting-help">{permissionText}</div>
+        </div>
+        {permission === "default" ? (
+          <button type="button" className="ac-btn ac-btn--ghost ac-btn--sm" onClick={() => void allow()}>
+            Allow
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }

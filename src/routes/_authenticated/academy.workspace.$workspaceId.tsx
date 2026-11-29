@@ -673,18 +673,7 @@ function WorkspaceReader({ workspaceId }: { workspaceId: string }) {
             </label>
           </div>
 
-          {current && doc && (
-            <div className="ac-reader-toolbar">
-              <span className="ac-reader-name" title={current.name}>{current.name}</span>
-              {doc.kind === "pdf" && (
-                <div className="ac-seg" role="group" aria-label="Zoom">
-                  <button type="button" onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(2)))} aria-label="Zoom out">−</button>
-                  <button type="button" onClick={() => setZoom(1)} aria-label="Fit to width">{Math.round(zoom * 100)}%</button>
-                  <button type="button" onClick={() => setZoom((z) => Math.min(2, +(z + 0.2).toFixed(2)))} aria-label="Zoom in">+</button>
-                </div>
-              )}
-            </div>
-          )}
+          
 
           {notice && (
             <p className="ac-error ac-reader-notice" role="alert">
@@ -820,7 +809,20 @@ function WorkspaceReader({ workspaceId }: { workspaceId: string }) {
               onClear={() => setSel(null)}
             />
           )}
-        </section>
+        
+{current && doc && (
+            <div className="ac-reader-toolbar">
+              <span className="ac-reader-name" title={current.name}>{current.name}</span>
+              {doc.kind === "pdf" && (
+                <div className="ac-seg" role="group" aria-label="Zoom">
+                  <button type="button" onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(2)))} aria-label="Zoom out">−</button>
+                  <button type="button" onClick={() => setZoom(1)} aria-label="Fit to width">{Math.round(zoom * 100)}%</button>
+                  <button type="button" onClick={() => setZoom((z) => Math.min(2, +(z + 0.2).toFixed(2)))} aria-label="Zoom in">+</button>
+                </div>
+              )}
+            </div>
+          )}
+          </section>
 
         {doc && (
           <aside className="ac-tools" data-open={panelOpen ? "true" : "false"} aria-label="Study panel">
