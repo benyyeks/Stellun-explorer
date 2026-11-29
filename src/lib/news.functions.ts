@@ -128,6 +128,8 @@ export const getCompetitions = createServerFn({ method: "GET" }).handler(async (
 // ------------------------------ Feedback ------------------------------------
 export type FeedbackResult = { ok: boolean; error: string | null; delivered?: boolean };
 
+let feedbackLimiter: ((userId: string) => boolean) | null = null;
+
 export const submitFeedback = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
     z
@@ -144,6 +146,14 @@ export const submitFeedback = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<FeedbackResult> => {
     // Honeypot tripped: pretend success and store nothing.
     if (data.company) return { ok: true, error: null };
+    // Stop floods: every message also sends an email to the team.
+    if (!feedbackLimiter) {
+      const { makeLimiter } = await import("@/lib/plan/call.server");
+      feedbackLimiter = makeLimiter(10, 10 * 60_000);
+    }
+    if (!feedbackLimiter("public")) {
+      return { ok: false, error: "Too many messages from this network. Please try again in a few minutes." };
+    }
     if (data.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) {
       return { ok: false, error: "That email address does not look valid." };
     }

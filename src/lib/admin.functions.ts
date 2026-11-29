@@ -475,7 +475,8 @@ async function resolveEmail(context: AdminContext): Promise<string> {
 async function assertAdmin(context: AdminContext) {
   const email = await resolveEmail(context);
   if (!ADMIN_EMAILS.includes(email)) throw new Error("Forbidden");
-  const { data: isAdmin } = await context.supabase.rpc("has_role", {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: isAdmin } = await supabaseAdmin.rpc("has_role", {
     _user_id: context.userId,
     _role: "admin",
   });
