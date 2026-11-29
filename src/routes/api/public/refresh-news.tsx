@@ -27,17 +27,13 @@ export const Route = createFileRoute("/api/public/refresh-news")({
   },
 });
 
-// Accept the shared cron secret either as a bearer token or as a
-// ?secret= query param, matching how pg_cron and simple schedulers pass it.
+// Accept the shared cron secret as a bearer token only (never in the URL).
 function verifyCaller(request: Request): boolean {
   const secret = process.env["LOVABLE_CRON_SECRET"];
   if (!secret) return false;
   const auth = request.headers.get("authorization") ?? "";
   const bearer = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  const url = new URL(request.url);
-  const querySecret = url.searchParams.get("secret") ?? "";
-  // Constant-time-ish comparison to avoid timing leaks.
-  const provided = bearer || querySecret;
+  const provided = bearer;
   if (provided.length !== secret.length) return false;
   let diff = 0;
   for (let i = 0; i < secret.length; i++) {

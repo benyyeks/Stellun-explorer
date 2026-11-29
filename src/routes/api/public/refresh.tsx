@@ -11,9 +11,7 @@ function verifyCaller(request: Request): boolean {
   if (!secret) return false;
   const auth = request.headers.get("authorization") ?? "";
   const bearer = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  const url = new URL(request.url);
-  const querySecret = url.searchParams.get("secret") ?? "";
-  const provided = bearer || querySecret;
+  const provided = bearer;
   if (!provided || provided.length !== secret.length) return false;
   let diff = 0;
   for (let i = 0; i < secret.length; i++) {
