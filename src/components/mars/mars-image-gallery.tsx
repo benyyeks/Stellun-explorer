@@ -365,7 +365,14 @@ export function MarsImageGallery() {
             ) : (
               <span className="mono">Most recent frames</span>
             )}
-            {mainQ.data ? <FreshnessBadge res={mainQ.data} /> : null}
+            {mainQ.data ? (
+              <>
+                <FreshnessBadge res={mainQ.data} />
+                {mainQ.data.data?.frames?.[0]?.earthDate ? (
+                  <NewestFrameNote date={mainQ.data.data.frames[0].earthDate} />
+                ) : null}
+              </>
+            ) : null}
           </div>
         </div>
 
@@ -453,5 +460,18 @@ export function MarsImageGallery() {
       </div>
       {open ? <Lightbox frame={open} onClose={() => setOpen(null)} /> : null}
     </section>
+  );
+}
+
+/** Shows the date of the newest photo NASA returned, not just when we last checked. */
+function NewestFrameNote({ date }: { date: string }) {
+  const ms = Date.parse(date);
+  const days = Number.isFinite(ms) ? (Date.now() - ms) / 86400000 : null;
+  const stale = days !== null && days > 3;
+  return (
+    <span className="mono" style={{ display: "block", marginTop: 6, opacity: 0.85 }}>
+      Newest NASA frame: {date}
+      {stale ? " · NASA has not posted newer frames since then" : ""}
+    </span>
   );
 }
