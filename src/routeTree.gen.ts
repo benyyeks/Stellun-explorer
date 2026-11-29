@@ -11,33 +11,37 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as ApodRouteImport } from './routes/apod'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ConditionsRouteImport } from './routes/conditions'
+import { Route as DeepspaceRouteImport } from './routes/deepspace'
 import { Route as EngineeringRouteImport } from './routes/engineering'
+import { Route as IntelligenceRouteImport } from './routes/intelligence'
+import { Route as LaunchesRouteImport } from './routes/launches'
+import { Route as MarsRouteImport } from './routes/mars'
+import { Route as NeoRouteImport } from './routes/neo'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RomanRouteImport } from './routes/roman'
+import { Route as SkyRouteImport } from './routes/sky'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as AuthenticatedAboutRouteImport } from './routes/_authenticated/about'
+import { Route as TrackerRouteImport } from './routes/tracker'
+import { Route as WeatherRouteImport } from './routes/weather'
 import { Route as AuthenticatedAcademyRouteImport } from './routes/_authenticated/academy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAskRouteImport } from './routes/_authenticated/ask'
-import { Route as AuthenticatedConditionsRouteImport } from './routes/_authenticated/conditions'
-import { Route as AuthenticatedDeepspaceRouteImport } from './routes/_authenticated/deepspace'
-import { Route as AuthenticatedIntelligenceRouteImport } from './routes/_authenticated/intelligence'
-import { Route as AuthenticatedLaunchesRouteImport } from './routes/_authenticated/launches'
-import { Route as AuthenticatedMarsRouteImport } from './routes/_authenticated/mars'
-import { Route as AuthenticatedNeoRouteImport } from './routes/_authenticated/neo'
 import { Route as AuthenticatedResearchRouteImport } from './routes/_authenticated/research'
 import { Route as AuthenticatedResourcesRouteImport } from './routes/_authenticated/resources'
-import { Route as AuthenticatedRomanRouteImport } from './routes/_authenticated/roman'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedSkyRouteImport } from './routes/_authenticated/sky'
 import { Route as AuthenticatedStudyDeskRouteImport } from './routes/_authenticated/study-desk'
-import { Route as AuthenticatedTrackerRouteImport } from './routes/_authenticated/tracker'
-import { Route as AuthenticatedWeatherRouteImport } from './routes/_authenticated/weather'
 import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as ApiDailyPlanRouteImport } from './routes/api/daily-plan'
 import { Route as ApiQuizRouteImport } from './routes/api/quiz'
+import { Route as DeepspaceIndexRouteImport } from './routes/deepspace.index'
+import { Route as DeepspaceObjectIdRouteImport } from './routes/deepspace.$objectId'
 import { Route as ListShareIdRouteImport } from './routes/list.$shareId'
+import { Route as TrackerIndexRouteImport } from './routes/tracker.index'
+import { Route as TrackerNoradIdRouteImport } from './routes/tracker.$noradId'
 import { Route as AuthenticatedAcademyIndexRouteImport } from './routes/_authenticated/academy.index'
 import { Route as AuthenticatedAcademyDeskRouteImport } from './routes/_authenticated/academy.desk'
 import { Route as AuthenticatedAcademyPracticeRouteImport } from './routes/_authenticated/academy.practice'
@@ -46,10 +50,6 @@ import { Route as AuthenticatedAcademyQuizRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAcademySettingsRouteImport } from './routes/_authenticated/academy.settings'
 import { Route as AuthenticatedAcademyShelfRouteImport } from './routes/_authenticated/academy.shelf'
 import { Route as AuthenticatedAcademyWorkspacesRouteImport } from './routes/_authenticated/academy.workspaces'
-import { Route as AuthenticatedDeepspaceIndexRouteImport } from './routes/_authenticated/deepspace.index'
-import { Route as AuthenticatedDeepspaceObjectIdRouteImport } from './routes/_authenticated/deepspace.$objectId'
-import { Route as AuthenticatedTrackerIndexRouteImport } from './routes/_authenticated/tracker.index'
-import { Route as AuthenticatedTrackerNoradIdRouteImport } from './routes/_authenticated/tracker.$noradId'
 import { Route as ApiPublicIngestRouteImport } from './routes/api/public/ingest'
 import { Route as ApiPublicRefreshRouteImport } from './routes/api/public/refresh'
 import { Route as ApiPublicRefreshNewsRouteImport } from './routes/api/public/refresh-news'
@@ -66,6 +66,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApodRoute = ApodRouteImport.update({
   id: '/apod',
   path: '/apod',
@@ -76,9 +81,39 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConditionsRoute = ConditionsRouteImport.update({
+  id: '/conditions',
+  path: '/conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeepspaceRoute = DeepspaceRouteImport.update({
+  id: '/deepspace',
+  path: '/deepspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EngineeringRoute = EngineeringRouteImport.update({
   id: '/engineering',
   path: '/engineering',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntelligenceRoute = IntelligenceRouteImport.update({
+  id: '/intelligence',
+  path: '/intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaunchesRoute = LaunchesRouteImport.update({
+  id: '/launches',
+  path: '/launches',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarsRoute = MarsRouteImport.update({
+  id: '/mars',
+  path: '/mars',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NeoRoute = NeoRouteImport.update({
+  id: '/neo',
+  path: '/neo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -86,15 +121,30 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RomanRoute = RomanRouteImport.update({
+  id: '/roman',
+  path: '/roman',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkyRoute = SkyRouteImport.update({
+  id: '/sky',
+  path: '/sky',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAboutRoute = AuthenticatedAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const TrackerRoute = TrackerRouteImport.update({
+  id: '/tracker',
+  path: '/tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WeatherRoute = WeatherRouteImport.update({
+  id: '/weather',
+  path: '/weather',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAcademyRoute = AuthenticatedAcademyRouteImport.update({
   id: '/academy',
@@ -111,37 +161,6 @@ const AuthenticatedAskRoute = AuthenticatedAskRouteImport.update({
   path: '/ask',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedConditionsRoute = AuthenticatedConditionsRouteImport.update({
-  id: '/conditions',
-  path: '/conditions',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedDeepspaceRoute = AuthenticatedDeepspaceRouteImport.update({
-  id: '/deepspace',
-  path: '/deepspace',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedIntelligenceRoute =
-  AuthenticatedIntelligenceRouteImport.update({
-    id: '/intelligence',
-    path: '/intelligence',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedLaunchesRoute = AuthenticatedLaunchesRouteImport.update({
-  id: '/launches',
-  path: '/launches',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedMarsRoute = AuthenticatedMarsRouteImport.update({
-  id: '/mars',
-  path: '/mars',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedNeoRoute = AuthenticatedNeoRouteImport.update({
-  id: '/neo',
-  path: '/neo',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedResearchRoute = AuthenticatedResearchRouteImport.update({
   id: '/research',
   path: '/research',
@@ -152,34 +171,14 @@ const AuthenticatedResourcesRoute = AuthenticatedResourcesRouteImport.update({
   path: '/resources',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedRomanRoute = AuthenticatedRomanRouteImport.update({
-  id: '/roman',
-  path: '/roman',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedSkyRoute = AuthenticatedSkyRouteImport.update({
-  id: '/sky',
-  path: '/sky',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedStudyDeskRoute = AuthenticatedStudyDeskRouteImport.update({
   id: '/study-desk',
   path: '/study-desk',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedTrackerRoute = AuthenticatedTrackerRouteImport.update({
-  id: '/tracker',
-  path: '/tracker',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedWeatherRoute = AuthenticatedWeatherRouteImport.update({
-  id: '/weather',
-  path: '/weather',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiAskRoute = ApiAskRouteImport.update({
@@ -197,10 +196,30 @@ const ApiQuizRoute = ApiQuizRouteImport.update({
   path: '/api/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeepspaceIndexRoute = DeepspaceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DeepspaceRoute,
+} as any)
+const DeepspaceObjectIdRoute = DeepspaceObjectIdRouteImport.update({
+  id: '/$objectId',
+  path: '/$objectId',
+  getParentRoute: () => DeepspaceRoute,
+} as any)
 const ListShareIdRoute = ListShareIdRouteImport.update({
   id: '/list/$shareId',
   path: '/list/$shareId',
   getParentRoute: () => rootRouteImport,
+} as any)
+const TrackerIndexRoute = TrackerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TrackerRoute,
+} as any)
+const TrackerNoradIdRoute = TrackerNoradIdRouteImport.update({
+  id: '/$noradId',
+  path: '/$noradId',
+  getParentRoute: () => TrackerRoute,
 } as any)
 const AuthenticatedAcademyIndexRoute =
   AuthenticatedAcademyIndexRouteImport.update({
@@ -250,30 +269,6 @@ const AuthenticatedAcademyWorkspacesRoute =
     path: '/workspaces',
     getParentRoute: () => AuthenticatedAcademyRoute,
   } as any)
-const AuthenticatedDeepspaceIndexRoute =
-  AuthenticatedDeepspaceIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthenticatedDeepspaceRoute,
-  } as any)
-const AuthenticatedDeepspaceObjectIdRoute =
-  AuthenticatedDeepspaceObjectIdRouteImport.update({
-    id: '/$objectId',
-    path: '/$objectId',
-    getParentRoute: () => AuthenticatedDeepspaceRoute,
-  } as any)
-const AuthenticatedTrackerIndexRoute =
-  AuthenticatedTrackerIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthenticatedTrackerRoute,
-  } as any)
-const AuthenticatedTrackerNoradIdRoute =
-  AuthenticatedTrackerNoradIdRouteImport.update({
-    id: '/$noradId',
-    path: '/$noradId',
-    getParentRoute: () => AuthenticatedTrackerRoute,
-  } as any)
 const ApiPublicIngestRoute = ApiPublicIngestRouteImport.update({
   id: '/api/public/ingest',
   path: '/api/public/ingest',
@@ -310,33 +305,37 @@ const AuthenticatedAcademyWorkspaceWorkspaceIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/apod': typeof ApodRoute
   '/auth': typeof AuthRoute
+  '/conditions': typeof ConditionsRoute
+  '/deepspace': typeof DeepspaceRouteWithChildren
   '/engineering': typeof EngineeringRoute
+  '/intelligence': typeof IntelligenceRoute
+  '/launches': typeof LaunchesRoute
+  '/mars': typeof MarsRoute
+  '/neo': typeof NeoRoute
   '/privacy': typeof PrivacyRoute
+  '/roman': typeof RomanRoute
+  '/sky': typeof SkyRoute
   '/terms': typeof TermsRoute
-  '/about': typeof AuthenticatedAboutRoute
+  '/tracker': typeof TrackerRouteWithChildren
+  '/weather': typeof WeatherRoute
   '/academy': typeof AuthenticatedAcademyRouteWithChildren
   '/admin': typeof AuthenticatedAdminRoute
   '/ask': typeof AuthenticatedAskRoute
-  '/conditions': typeof AuthenticatedConditionsRoute
-  '/deepspace': typeof AuthenticatedDeepspaceRouteWithChildren
-  '/intelligence': typeof AuthenticatedIntelligenceRoute
-  '/launches': typeof AuthenticatedLaunchesRoute
-  '/mars': typeof AuthenticatedMarsRoute
-  '/neo': typeof AuthenticatedNeoRoute
   '/research': typeof AuthenticatedResearchRoute
   '/resources': typeof AuthenticatedResourcesRoute
-  '/roman': typeof AuthenticatedRomanRoute
   '/settings': typeof AuthenticatedSettingsRoute
-  '/sky': typeof AuthenticatedSkyRoute
   '/study-desk': typeof AuthenticatedStudyDeskRoute
-  '/tracker': typeof AuthenticatedTrackerRouteWithChildren
-  '/weather': typeof AuthenticatedWeatherRoute
   '/api/ask': typeof ApiAskRoute
   '/api/daily-plan': typeof ApiDailyPlanRoute
   '/api/quiz': typeof ApiQuizRoute
+  '/deepspace/$objectId': typeof DeepspaceObjectIdRoute
   '/list/$shareId': typeof ListShareIdRoute
+  '/tracker/$noradId': typeof TrackerNoradIdRoute
+  '/deepspace/': typeof DeepspaceIndexRoute
+  '/tracker/': typeof TrackerIndexRoute
   '/academy/desk': typeof AuthenticatedAcademyDeskRoute
   '/academy/practice': typeof AuthenticatedAcademyPracticeRoute
   '/academy/progress': typeof AuthenticatedAcademyProgressRoute
@@ -344,44 +343,44 @@ export interface FileRoutesByFullPath {
   '/academy/settings': typeof AuthenticatedAcademySettingsRoute
   '/academy/shelf': typeof AuthenticatedAcademyShelfRoute
   '/academy/workspaces': typeof AuthenticatedAcademyWorkspacesRoute
-  '/deepspace/$objectId': typeof AuthenticatedDeepspaceObjectIdRoute
-  '/tracker/$noradId': typeof AuthenticatedTrackerNoradIdRoute
   '/api/public/ingest': typeof ApiPublicIngestRoute
   '/api/public/refresh': typeof ApiPublicRefreshRoute
   '/api/public/refresh-news': typeof ApiPublicRefreshNewsRoute
   '/academy/': typeof AuthenticatedAcademyIndexRoute
-  '/deepspace/': typeof AuthenticatedDeepspaceIndexRoute
-  '/tracker/': typeof AuthenticatedTrackerIndexRoute
   '/academy/books/$bookId': typeof AuthenticatedAcademyBooksBookIdRoute
   '/academy/flashcards/$workspaceId': typeof AuthenticatedAcademyFlashcardsWorkspaceIdRoute
   '/academy/workspace/$workspaceId': typeof AuthenticatedAcademyWorkspaceWorkspaceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/apod': typeof ApodRoute
   '/auth': typeof AuthRoute
+  '/conditions': typeof ConditionsRoute
   '/engineering': typeof EngineeringRoute
+  '/intelligence': typeof IntelligenceRoute
+  '/launches': typeof LaunchesRoute
+  '/mars': typeof MarsRoute
+  '/neo': typeof NeoRoute
   '/privacy': typeof PrivacyRoute
+  '/roman': typeof RomanRoute
+  '/sky': typeof SkyRoute
   '/terms': typeof TermsRoute
-  '/about': typeof AuthenticatedAboutRoute
+  '/weather': typeof WeatherRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/ask': typeof AuthenticatedAskRoute
-  '/conditions': typeof AuthenticatedConditionsRoute
-  '/intelligence': typeof AuthenticatedIntelligenceRoute
-  '/launches': typeof AuthenticatedLaunchesRoute
-  '/mars': typeof AuthenticatedMarsRoute
-  '/neo': typeof AuthenticatedNeoRoute
   '/research': typeof AuthenticatedResearchRoute
   '/resources': typeof AuthenticatedResourcesRoute
-  '/roman': typeof AuthenticatedRomanRoute
   '/settings': typeof AuthenticatedSettingsRoute
-  '/sky': typeof AuthenticatedSkyRoute
   '/study-desk': typeof AuthenticatedStudyDeskRoute
-  '/weather': typeof AuthenticatedWeatherRoute
   '/api/ask': typeof ApiAskRoute
   '/api/daily-plan': typeof ApiDailyPlanRoute
   '/api/quiz': typeof ApiQuizRoute
+  '/deepspace/$objectId': typeof DeepspaceObjectIdRoute
   '/list/$shareId': typeof ListShareIdRoute
+  '/tracker/$noradId': typeof TrackerNoradIdRoute
+  '/deepspace': typeof DeepspaceIndexRoute
+  '/tracker': typeof TrackerIndexRoute
   '/academy/desk': typeof AuthenticatedAcademyDeskRoute
   '/academy/practice': typeof AuthenticatedAcademyPracticeRoute
   '/academy/progress': typeof AuthenticatedAcademyProgressRoute
@@ -389,14 +388,10 @@ export interface FileRoutesByTo {
   '/academy/settings': typeof AuthenticatedAcademySettingsRoute
   '/academy/shelf': typeof AuthenticatedAcademyShelfRoute
   '/academy/workspaces': typeof AuthenticatedAcademyWorkspacesRoute
-  '/deepspace/$objectId': typeof AuthenticatedDeepspaceObjectIdRoute
-  '/tracker/$noradId': typeof AuthenticatedTrackerNoradIdRoute
   '/api/public/ingest': typeof ApiPublicIngestRoute
   '/api/public/refresh': typeof ApiPublicRefreshRoute
   '/api/public/refresh-news': typeof ApiPublicRefreshNewsRoute
   '/academy': typeof AuthenticatedAcademyIndexRoute
-  '/deepspace': typeof AuthenticatedDeepspaceIndexRoute
-  '/tracker': typeof AuthenticatedTrackerIndexRoute
   '/academy/books/$bookId': typeof AuthenticatedAcademyBooksBookIdRoute
   '/academy/flashcards/$workspaceId': typeof AuthenticatedAcademyFlashcardsWorkspaceIdRoute
   '/academy/workspace/$workspaceId': typeof AuthenticatedAcademyWorkspaceWorkspaceIdRoute
@@ -405,33 +400,37 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/about': typeof AboutRoute
   '/apod': typeof ApodRoute
   '/auth': typeof AuthRoute
+  '/conditions': typeof ConditionsRoute
+  '/deepspace': typeof DeepspaceRouteWithChildren
   '/engineering': typeof EngineeringRoute
+  '/intelligence': typeof IntelligenceRoute
+  '/launches': typeof LaunchesRoute
+  '/mars': typeof MarsRoute
+  '/neo': typeof NeoRoute
   '/privacy': typeof PrivacyRoute
+  '/roman': typeof RomanRoute
+  '/sky': typeof SkyRoute
   '/terms': typeof TermsRoute
-  '/_authenticated/about': typeof AuthenticatedAboutRoute
+  '/tracker': typeof TrackerRouteWithChildren
+  '/weather': typeof WeatherRoute
   '/_authenticated/academy': typeof AuthenticatedAcademyRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/ask': typeof AuthenticatedAskRoute
-  '/_authenticated/conditions': typeof AuthenticatedConditionsRoute
-  '/_authenticated/deepspace': typeof AuthenticatedDeepspaceRouteWithChildren
-  '/_authenticated/intelligence': typeof AuthenticatedIntelligenceRoute
-  '/_authenticated/launches': typeof AuthenticatedLaunchesRoute
-  '/_authenticated/mars': typeof AuthenticatedMarsRoute
-  '/_authenticated/neo': typeof AuthenticatedNeoRoute
   '/_authenticated/research': typeof AuthenticatedResearchRoute
   '/_authenticated/resources': typeof AuthenticatedResourcesRoute
-  '/_authenticated/roman': typeof AuthenticatedRomanRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
-  '/_authenticated/sky': typeof AuthenticatedSkyRoute
   '/_authenticated/study-desk': typeof AuthenticatedStudyDeskRoute
-  '/_authenticated/tracker': typeof AuthenticatedTrackerRouteWithChildren
-  '/_authenticated/weather': typeof AuthenticatedWeatherRoute
   '/api/ask': typeof ApiAskRoute
   '/api/daily-plan': typeof ApiDailyPlanRoute
   '/api/quiz': typeof ApiQuizRoute
+  '/deepspace/$objectId': typeof DeepspaceObjectIdRoute
   '/list/$shareId': typeof ListShareIdRoute
+  '/tracker/$noradId': typeof TrackerNoradIdRoute
+  '/deepspace/': typeof DeepspaceIndexRoute
+  '/tracker/': typeof TrackerIndexRoute
   '/_authenticated/academy/desk': typeof AuthenticatedAcademyDeskRoute
   '/_authenticated/academy/practice': typeof AuthenticatedAcademyPracticeRoute
   '/_authenticated/academy/progress': typeof AuthenticatedAcademyProgressRoute
@@ -439,14 +438,10 @@ export interface FileRoutesById {
   '/_authenticated/academy/settings': typeof AuthenticatedAcademySettingsRoute
   '/_authenticated/academy/shelf': typeof AuthenticatedAcademyShelfRoute
   '/_authenticated/academy/workspaces': typeof AuthenticatedAcademyWorkspacesRoute
-  '/_authenticated/deepspace/$objectId': typeof AuthenticatedDeepspaceObjectIdRoute
-  '/_authenticated/tracker/$noradId': typeof AuthenticatedTrackerNoradIdRoute
   '/api/public/ingest': typeof ApiPublicIngestRoute
   '/api/public/refresh': typeof ApiPublicRefreshRoute
   '/api/public/refresh-news': typeof ApiPublicRefreshNewsRoute
   '/_authenticated/academy/': typeof AuthenticatedAcademyIndexRoute
-  '/_authenticated/deepspace/': typeof AuthenticatedDeepspaceIndexRoute
-  '/_authenticated/tracker/': typeof AuthenticatedTrackerIndexRoute
   '/_authenticated/academy/books/$bookId': typeof AuthenticatedAcademyBooksBookIdRoute
   '/_authenticated/academy/flashcards/$workspaceId': typeof AuthenticatedAcademyFlashcardsWorkspaceIdRoute
   '/_authenticated/academy/workspace/$workspaceId': typeof AuthenticatedAcademyWorkspaceWorkspaceIdRoute
@@ -455,33 +450,37 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/apod'
     | '/auth'
-    | '/engineering'
-    | '/privacy'
-    | '/terms'
-    | '/about'
-    | '/academy'
-    | '/admin'
-    | '/ask'
     | '/conditions'
     | '/deepspace'
+    | '/engineering'
     | '/intelligence'
     | '/launches'
     | '/mars'
     | '/neo'
-    | '/research'
-    | '/resources'
+    | '/privacy'
     | '/roman'
-    | '/settings'
     | '/sky'
-    | '/study-desk'
+    | '/terms'
     | '/tracker'
     | '/weather'
+    | '/academy'
+    | '/admin'
+    | '/ask'
+    | '/research'
+    | '/resources'
+    | '/settings'
+    | '/study-desk'
     | '/api/ask'
     | '/api/daily-plan'
     | '/api/quiz'
+    | '/deepspace/$objectId'
     | '/list/$shareId'
+    | '/tracker/$noradId'
+    | '/deepspace/'
+    | '/tracker/'
     | '/academy/desk'
     | '/academy/practice'
     | '/academy/progress'
@@ -489,44 +488,44 @@ export interface FileRouteTypes {
     | '/academy/settings'
     | '/academy/shelf'
     | '/academy/workspaces'
-    | '/deepspace/$objectId'
-    | '/tracker/$noradId'
     | '/api/public/ingest'
     | '/api/public/refresh'
     | '/api/public/refresh-news'
     | '/academy/'
-    | '/deepspace/'
-    | '/tracker/'
     | '/academy/books/$bookId'
     | '/academy/flashcards/$workspaceId'
     | '/academy/workspace/$workspaceId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/apod'
     | '/auth'
-    | '/engineering'
-    | '/privacy'
-    | '/terms'
-    | '/about'
-    | '/admin'
-    | '/ask'
     | '/conditions'
+    | '/engineering'
     | '/intelligence'
     | '/launches'
     | '/mars'
     | '/neo'
+    | '/privacy'
+    | '/roman'
+    | '/sky'
+    | '/terms'
+    | '/weather'
+    | '/admin'
+    | '/ask'
     | '/research'
     | '/resources'
-    | '/roman'
     | '/settings'
-    | '/sky'
     | '/study-desk'
-    | '/weather'
     | '/api/ask'
     | '/api/daily-plan'
     | '/api/quiz'
+    | '/deepspace/$objectId'
     | '/list/$shareId'
+    | '/tracker/$noradId'
+    | '/deepspace'
+    | '/tracker'
     | '/academy/desk'
     | '/academy/practice'
     | '/academy/progress'
@@ -534,14 +533,10 @@ export interface FileRouteTypes {
     | '/academy/settings'
     | '/academy/shelf'
     | '/academy/workspaces'
-    | '/deepspace/$objectId'
-    | '/tracker/$noradId'
     | '/api/public/ingest'
     | '/api/public/refresh'
     | '/api/public/refresh-news'
     | '/academy'
-    | '/deepspace'
-    | '/tracker'
     | '/academy/books/$bookId'
     | '/academy/flashcards/$workspaceId'
     | '/academy/workspace/$workspaceId'
@@ -549,33 +544,37 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/about'
     | '/apod'
     | '/auth'
+    | '/conditions'
+    | '/deepspace'
     | '/engineering'
+    | '/intelligence'
+    | '/launches'
+    | '/mars'
+    | '/neo'
     | '/privacy'
+    | '/roman'
+    | '/sky'
     | '/terms'
-    | '/_authenticated/about'
+    | '/tracker'
+    | '/weather'
     | '/_authenticated/academy'
     | '/_authenticated/admin'
     | '/_authenticated/ask'
-    | '/_authenticated/conditions'
-    | '/_authenticated/deepspace'
-    | '/_authenticated/intelligence'
-    | '/_authenticated/launches'
-    | '/_authenticated/mars'
-    | '/_authenticated/neo'
     | '/_authenticated/research'
     | '/_authenticated/resources'
-    | '/_authenticated/roman'
     | '/_authenticated/settings'
-    | '/_authenticated/sky'
     | '/_authenticated/study-desk'
-    | '/_authenticated/tracker'
-    | '/_authenticated/weather'
     | '/api/ask'
     | '/api/daily-plan'
     | '/api/quiz'
+    | '/deepspace/$objectId'
     | '/list/$shareId'
+    | '/tracker/$noradId'
+    | '/deepspace/'
+    | '/tracker/'
     | '/_authenticated/academy/desk'
     | '/_authenticated/academy/practice'
     | '/_authenticated/academy/progress'
@@ -583,14 +582,10 @@ export interface FileRouteTypes {
     | '/_authenticated/academy/settings'
     | '/_authenticated/academy/shelf'
     | '/_authenticated/academy/workspaces'
-    | '/_authenticated/deepspace/$objectId'
-    | '/_authenticated/tracker/$noradId'
     | '/api/public/ingest'
     | '/api/public/refresh'
     | '/api/public/refresh-news'
     | '/_authenticated/academy/'
-    | '/_authenticated/deepspace/'
-    | '/_authenticated/tracker/'
     | '/_authenticated/academy/books/$bookId'
     | '/_authenticated/academy/flashcards/$workspaceId'
     | '/_authenticated/academy/workspace/$workspaceId'
@@ -599,11 +594,22 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AboutRoute: typeof AboutRoute
   ApodRoute: typeof ApodRoute
   AuthRoute: typeof AuthRoute
+  ConditionsRoute: typeof ConditionsRoute
+  DeepspaceRoute: typeof DeepspaceRouteWithChildren
   EngineeringRoute: typeof EngineeringRoute
+  IntelligenceRoute: typeof IntelligenceRoute
+  LaunchesRoute: typeof LaunchesRoute
+  MarsRoute: typeof MarsRoute
+  NeoRoute: typeof NeoRoute
   PrivacyRoute: typeof PrivacyRoute
+  RomanRoute: typeof RomanRoute
+  SkyRoute: typeof SkyRoute
   TermsRoute: typeof TermsRoute
+  TrackerRoute: typeof TrackerRouteWithChildren
+  WeatherRoute: typeof WeatherRoute
   ApiAskRoute: typeof ApiAskRoute
   ApiDailyPlanRoute: typeof ApiDailyPlanRoute
   ApiQuizRoute: typeof ApiQuizRoute
@@ -629,6 +635,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/apod': {
       id: '/apod'
       path: '/apod'
@@ -643,11 +656,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conditions': {
+      id: '/conditions'
+      path: '/conditions'
+      fullPath: '/conditions'
+      preLoaderRoute: typeof ConditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deepspace': {
+      id: '/deepspace'
+      path: '/deepspace'
+      fullPath: '/deepspace'
+      preLoaderRoute: typeof DeepspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/engineering': {
       id: '/engineering'
       path: '/engineering'
       fullPath: '/engineering'
       preLoaderRoute: typeof EngineeringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intelligence': {
+      id: '/intelligence'
+      path: '/intelligence'
+      fullPath: '/intelligence'
+      preLoaderRoute: typeof IntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/launches': {
+      id: '/launches'
+      path: '/launches'
+      fullPath: '/launches'
+      preLoaderRoute: typeof LaunchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mars': {
+      id: '/mars'
+      path: '/mars'
+      fullPath: '/mars'
+      preLoaderRoute: typeof MarsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/neo': {
+      id: '/neo'
+      path: '/neo'
+      fullPath: '/neo'
+      preLoaderRoute: typeof NeoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -657,6 +712,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/roman': {
+      id: '/roman'
+      path: '/roman'
+      fullPath: '/roman'
+      preLoaderRoute: typeof RomanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sky': {
+      id: '/sky'
+      path: '/sky'
+      fullPath: '/sky'
+      preLoaderRoute: typeof SkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -664,12 +733,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/about': {
-      id: '/_authenticated/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AuthenticatedAboutRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/tracker': {
+      id: '/tracker'
+      path: '/tracker'
+      fullPath: '/tracker'
+      preLoaderRoute: typeof TrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/weather': {
+      id: '/weather'
+      path: '/weather'
+      fullPath: '/weather'
+      preLoaderRoute: typeof WeatherRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/academy': {
       id: '/_authenticated/academy'
@@ -692,48 +768,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAskRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/conditions': {
-      id: '/_authenticated/conditions'
-      path: '/conditions'
-      fullPath: '/conditions'
-      preLoaderRoute: typeof AuthenticatedConditionsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/deepspace': {
-      id: '/_authenticated/deepspace'
-      path: '/deepspace'
-      fullPath: '/deepspace'
-      preLoaderRoute: typeof AuthenticatedDeepspaceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/intelligence': {
-      id: '/_authenticated/intelligence'
-      path: '/intelligence'
-      fullPath: '/intelligence'
-      preLoaderRoute: typeof AuthenticatedIntelligenceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/launches': {
-      id: '/_authenticated/launches'
-      path: '/launches'
-      fullPath: '/launches'
-      preLoaderRoute: typeof AuthenticatedLaunchesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/mars': {
-      id: '/_authenticated/mars'
-      path: '/mars'
-      fullPath: '/mars'
-      preLoaderRoute: typeof AuthenticatedMarsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/neo': {
-      id: '/_authenticated/neo'
-      path: '/neo'
-      fullPath: '/neo'
-      preLoaderRoute: typeof AuthenticatedNeoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/research': {
       id: '/_authenticated/research'
       path: '/research'
@@ -748,13 +782,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedResourcesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/roman': {
-      id: '/_authenticated/roman'
-      path: '/roman'
-      fullPath: '/roman'
-      preLoaderRoute: typeof AuthenticatedRomanRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
       path: '/settings'
@@ -762,32 +789,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/sky': {
-      id: '/_authenticated/sky'
-      path: '/sky'
-      fullPath: '/sky'
-      preLoaderRoute: typeof AuthenticatedSkyRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/study-desk': {
       id: '/_authenticated/study-desk'
       path: '/study-desk'
       fullPath: '/study-desk'
       preLoaderRoute: typeof AuthenticatedStudyDeskRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/tracker': {
-      id: '/_authenticated/tracker'
-      path: '/tracker'
-      fullPath: '/tracker'
-      preLoaderRoute: typeof AuthenticatedTrackerRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/weather': {
-      id: '/_authenticated/weather'
-      path: '/weather'
-      fullPath: '/weather'
-      preLoaderRoute: typeof AuthenticatedWeatherRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/ask': {
@@ -811,12 +817,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiQuizRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/deepspace/': {
+      id: '/deepspace/'
+      path: '/'
+      fullPath: '/deepspace/'
+      preLoaderRoute: typeof DeepspaceIndexRouteImport
+      parentRoute: typeof DeepspaceRoute
+    }
+    '/deepspace/$objectId': {
+      id: '/deepspace/$objectId'
+      path: '/$objectId'
+      fullPath: '/deepspace/$objectId'
+      preLoaderRoute: typeof DeepspaceObjectIdRouteImport
+      parentRoute: typeof DeepspaceRoute
+    }
     '/list/$shareId': {
       id: '/list/$shareId'
       path: '/list/$shareId'
       fullPath: '/list/$shareId'
       preLoaderRoute: typeof ListShareIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/tracker/': {
+      id: '/tracker/'
+      path: '/'
+      fullPath: '/tracker/'
+      preLoaderRoute: typeof TrackerIndexRouteImport
+      parentRoute: typeof TrackerRoute
+    }
+    '/tracker/$noradId': {
+      id: '/tracker/$noradId'
+      path: '/$noradId'
+      fullPath: '/tracker/$noradId'
+      preLoaderRoute: typeof TrackerNoradIdRouteImport
+      parentRoute: typeof TrackerRoute
     }
     '/_authenticated/academy/': {
       id: '/_authenticated/academy/'
@@ -873,34 +907,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/academy/workspaces'
       preLoaderRoute: typeof AuthenticatedAcademyWorkspacesRouteImport
       parentRoute: typeof AuthenticatedAcademyRoute
-    }
-    '/_authenticated/deepspace/': {
-      id: '/_authenticated/deepspace/'
-      path: '/'
-      fullPath: '/deepspace/'
-      preLoaderRoute: typeof AuthenticatedDeepspaceIndexRouteImport
-      parentRoute: typeof AuthenticatedDeepspaceRoute
-    }
-    '/_authenticated/deepspace/$objectId': {
-      id: '/_authenticated/deepspace/$objectId'
-      path: '/$objectId'
-      fullPath: '/deepspace/$objectId'
-      preLoaderRoute: typeof AuthenticatedDeepspaceObjectIdRouteImport
-      parentRoute: typeof AuthenticatedDeepspaceRoute
-    }
-    '/_authenticated/tracker/': {
-      id: '/_authenticated/tracker/'
-      path: '/'
-      fullPath: '/tracker/'
-      preLoaderRoute: typeof AuthenticatedTrackerIndexRouteImport
-      parentRoute: typeof AuthenticatedTrackerRoute
-    }
-    '/_authenticated/tracker/$noradId': {
-      id: '/_authenticated/tracker/$noradId'
-      path: '/$noradId'
-      fullPath: '/tracker/$noradId'
-      preLoaderRoute: typeof AuthenticatedTrackerNoradIdRouteImport
-      parentRoute: typeof AuthenticatedTrackerRoute
     }
     '/api/public/ingest': {
       id: '/api/public/ingest'
@@ -980,88 +986,75 @@ const AuthenticatedAcademyRouteChildren: AuthenticatedAcademyRouteChildren = {
 const AuthenticatedAcademyRouteWithChildren =
   AuthenticatedAcademyRoute._addFileChildren(AuthenticatedAcademyRouteChildren)
 
-interface AuthenticatedDeepspaceRouteChildren {
-  AuthenticatedDeepspaceObjectIdRoute: typeof AuthenticatedDeepspaceObjectIdRoute
-  AuthenticatedDeepspaceIndexRoute: typeof AuthenticatedDeepspaceIndexRoute
-}
-
-const AuthenticatedDeepspaceRouteChildren: AuthenticatedDeepspaceRouteChildren =
-  {
-    AuthenticatedDeepspaceObjectIdRoute: AuthenticatedDeepspaceObjectIdRoute,
-    AuthenticatedDeepspaceIndexRoute: AuthenticatedDeepspaceIndexRoute,
-  }
-
-const AuthenticatedDeepspaceRouteWithChildren =
-  AuthenticatedDeepspaceRoute._addFileChildren(
-    AuthenticatedDeepspaceRouteChildren,
-  )
-
-interface AuthenticatedTrackerRouteChildren {
-  AuthenticatedTrackerNoradIdRoute: typeof AuthenticatedTrackerNoradIdRoute
-  AuthenticatedTrackerIndexRoute: typeof AuthenticatedTrackerIndexRoute
-}
-
-const AuthenticatedTrackerRouteChildren: AuthenticatedTrackerRouteChildren = {
-  AuthenticatedTrackerNoradIdRoute: AuthenticatedTrackerNoradIdRoute,
-  AuthenticatedTrackerIndexRoute: AuthenticatedTrackerIndexRoute,
-}
-
-const AuthenticatedTrackerRouteWithChildren =
-  AuthenticatedTrackerRoute._addFileChildren(AuthenticatedTrackerRouteChildren)
-
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAboutRoute: typeof AuthenticatedAboutRoute
   AuthenticatedAcademyRoute: typeof AuthenticatedAcademyRouteWithChildren
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAskRoute: typeof AuthenticatedAskRoute
-  AuthenticatedConditionsRoute: typeof AuthenticatedConditionsRoute
-  AuthenticatedDeepspaceRoute: typeof AuthenticatedDeepspaceRouteWithChildren
-  AuthenticatedIntelligenceRoute: typeof AuthenticatedIntelligenceRoute
-  AuthenticatedLaunchesRoute: typeof AuthenticatedLaunchesRoute
-  AuthenticatedMarsRoute: typeof AuthenticatedMarsRoute
-  AuthenticatedNeoRoute: typeof AuthenticatedNeoRoute
   AuthenticatedResearchRoute: typeof AuthenticatedResearchRoute
   AuthenticatedResourcesRoute: typeof AuthenticatedResourcesRoute
-  AuthenticatedRomanRoute: typeof AuthenticatedRomanRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
-  AuthenticatedSkyRoute: typeof AuthenticatedSkyRoute
   AuthenticatedStudyDeskRoute: typeof AuthenticatedStudyDeskRoute
-  AuthenticatedTrackerRoute: typeof AuthenticatedTrackerRouteWithChildren
-  AuthenticatedWeatherRoute: typeof AuthenticatedWeatherRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAboutRoute: AuthenticatedAboutRoute,
   AuthenticatedAcademyRoute: AuthenticatedAcademyRouteWithChildren,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAskRoute: AuthenticatedAskRoute,
-  AuthenticatedConditionsRoute: AuthenticatedConditionsRoute,
-  AuthenticatedDeepspaceRoute: AuthenticatedDeepspaceRouteWithChildren,
-  AuthenticatedIntelligenceRoute: AuthenticatedIntelligenceRoute,
-  AuthenticatedLaunchesRoute: AuthenticatedLaunchesRoute,
-  AuthenticatedMarsRoute: AuthenticatedMarsRoute,
-  AuthenticatedNeoRoute: AuthenticatedNeoRoute,
   AuthenticatedResearchRoute: AuthenticatedResearchRoute,
   AuthenticatedResourcesRoute: AuthenticatedResourcesRoute,
-  AuthenticatedRomanRoute: AuthenticatedRomanRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
-  AuthenticatedSkyRoute: AuthenticatedSkyRoute,
   AuthenticatedStudyDeskRoute: AuthenticatedStudyDeskRoute,
-  AuthenticatedTrackerRoute: AuthenticatedTrackerRouteWithChildren,
-  AuthenticatedWeatherRoute: AuthenticatedWeatherRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface DeepspaceRouteChildren {
+  DeepspaceObjectIdRoute: typeof DeepspaceObjectIdRoute
+  DeepspaceIndexRoute: typeof DeepspaceIndexRoute
+}
+
+const DeepspaceRouteChildren: DeepspaceRouteChildren = {
+  DeepspaceObjectIdRoute: DeepspaceObjectIdRoute,
+  DeepspaceIndexRoute: DeepspaceIndexRoute,
+}
+
+const DeepspaceRouteWithChildren = DeepspaceRoute._addFileChildren(
+  DeepspaceRouteChildren,
+)
+
+interface TrackerRouteChildren {
+  TrackerNoradIdRoute: typeof TrackerNoradIdRoute
+  TrackerIndexRoute: typeof TrackerIndexRoute
+}
+
+const TrackerRouteChildren: TrackerRouteChildren = {
+  TrackerNoradIdRoute: TrackerNoradIdRoute,
+  TrackerIndexRoute: TrackerIndexRoute,
+}
+
+const TrackerRouteWithChildren =
+  TrackerRoute._addFileChildren(TrackerRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AboutRoute: AboutRoute,
   ApodRoute: ApodRoute,
   AuthRoute: AuthRoute,
+  ConditionsRoute: ConditionsRoute,
+  DeepspaceRoute: DeepspaceRouteWithChildren,
   EngineeringRoute: EngineeringRoute,
+  IntelligenceRoute: IntelligenceRoute,
+  LaunchesRoute: LaunchesRoute,
+  MarsRoute: MarsRoute,
+  NeoRoute: NeoRoute,
   PrivacyRoute: PrivacyRoute,
+  RomanRoute: RomanRoute,
+  SkyRoute: SkyRoute,
   TermsRoute: TermsRoute,
+  TrackerRoute: TrackerRouteWithChildren,
+  WeatherRoute: WeatherRoute,
   ApiAskRoute: ApiAskRoute,
   ApiDailyPlanRoute: ApiDailyPlanRoute,
   ApiQuizRoute: ApiQuizRoute,
