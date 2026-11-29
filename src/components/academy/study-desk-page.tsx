@@ -249,31 +249,6 @@ export function StudyDeskPage() {
 
       {deskTab === "workspaces" && (
         <div className="ac-stack">
-          <section aria-labelledby="shelf-h">
-            <div className="ac-section-head">
-              <h2 id="shelf-h" className="ac-h2">
-                Recommended shelf
-              </h2>
-            </div>
-            <div className="ac-shelf">
-              {SHELF.map((item) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  className="ac-shelf-card"
-                  onClick={() =>
-                    openCreateModal({ title: item.name, topicId: item.topicId, mode: item.mode })
-                  }
-                >
-                  <span className="ac-small ac-muted">{item.kind}</span>
-                  <span className="ac-shelf-name">{item.name}</span>
-                  <span className="ac-small ac-muted" style={{ marginTop: "auto" }}>
-                    Prefill a new workspace
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
 
           <div className="ac-toolbar">
             <label className="ac-search">
@@ -294,7 +269,7 @@ export function StudyDeskPage() {
           {filtered.length === 0 ? (
             <p className="ac-empty">
               {workspaces.length === 0
-                ? "No workspaces yet. Create one, or start from a recommended item above."
+                ? "No workspaces yet. Create one, or start from a recommended workspace below."
                 : "No workspaces match your search."}
             </p>
           ) : (
@@ -367,6 +342,31 @@ export function StudyDeskPage() {
           <p className="ac-small ac-muted">
             Opening a workspace shows its study plan, checklist, notes, and the book reader.
           </p>
+          <section aria-labelledby="shelf-h">
+            <div className="ac-section-head">
+              <h2 id="shelf-h" className="ac-h2">
+                Recommended workspaces
+              </h2>
+            </div>
+            <div className="ac-shelf">
+              {SHELF.map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  className="ac-shelf-card"
+                  onClick={() =>
+                    openCreateModal({ title: item.name, topicId: item.topicId, mode: item.mode })
+                  }
+                >
+                  <span className="ac-small ac-muted">{item.kind}</span>
+                  <span className="ac-shelf-name">{item.name}</span>
+                  <span className="ac-small ac-muted" style={{ marginTop: "auto" }}>
+                    Prefill a new workspace
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
         </div>
       )}
 
