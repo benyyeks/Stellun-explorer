@@ -2960,3 +2960,124 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 .ac-notice-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .ac-setting-time { min-width: 120px; }
 
+/* Reader: the book name is the only thing at the top. Page controls and the book list sit under the book. */
+.ac-reader > .ac-reader-namebar { order: -1; }
+.ac-reader > .ac-pages { order: 1; }
+.ac-reader > .ac-reader-body { order: 2; }
+.ac-reader > .ac-pagebar,
+.ac-reader > .ac-pageslider,
+.ac-reader > .ac-reader-hint { order: 3; }
+.ac-reader > .ac-reader-toolbar { order: 4; }
+.ac-reader > .ac-shelfbar { order: 5; }
+.ac-reader > .ac-reader-toolbar > .ac-reader-name { display: none; }
+.ac-reader-namebar { padding: 10px 14px; border-bottom: 1px solid var(--ac-border); }
+.ac-reader-namebar .ac-reader-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+/* Glass follows the Academy's Light / Dark choice, not only the colours */
+.ac-shell[data-academy-theme="light"] {
+  --ac-glass: rgba(255, 255, 255, 0.62);
+  --ac-glass-border: rgba(255, 255, 255, 0.78);
+  --ac-glass-shadow: 0 12px 34px rgba(24, 36, 58, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.ac-shell[data-academy-theme="dark"] {
+  --ac-glass: rgba(26, 30, 42, 0.55);
+  --ac-glass-border: rgba(255, 255, 255, 0.09);
+  --ac-glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Settings: a slow, animated background in Stellun's colours (CSS only, no images) */
+.ac-page--settings { position: relative; isolation: isolate; }
+.ac-page--settings::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 15% 20%, rgba(221, 160, 95, 0.28), transparent 70%),
+    radial-gradient(38% 34% at 85% 15%, rgba(120, 140, 255, 0.24), transparent 70%),
+    radial-gradient(45% 40% at 60% 90%, rgba(150, 96, 31, 0.22), transparent 70%),
+    linear-gradient(160deg, #1b1d2e 0%, #14131c 100%);
+  background-size: 140% 140%;
+  animation: ac-drift 22s ease-in-out infinite alternate;
+}
+.ac-shell[data-academy-theme="light"] .ac-page--settings::before {
+  background:
+    radial-gradient(40% 35% at 15% 20%, rgba(221, 160, 95, 0.32), transparent 70%),
+    radial-gradient(38% 34% at 85% 15%, rgba(150, 170, 255, 0.28), transparent 70%),
+    radial-gradient(45% 40% at 60% 90%, rgba(221, 160, 95, 0.22), transparent 70%),
+    linear-gradient(160deg, #f7f4ec 0%, #ece8dd 100%);
+}
+@keyframes ac-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 100%; }
+}
+.ac-page--settings .ac-card { backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); }
+.ac-page--settings .ac-seg button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #dda05f, #96601f);
+  color: #16140f;
+  border-color: transparent;
+}
+
+/* Display: theme tiles that preview each choice */
+.ac-theme-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 8px; }
+.ac-theme-tile {
+  display: grid; gap: 8px; padding: 12px; border-radius: 16px;
+  border: 1px solid var(--ac-border); background: transparent; color: inherit;
+  text-align: left; cursor: pointer;
+}
+.ac-theme-tile[aria-pressed="true"] { border-color: #dda05f; box-shadow: 0 0 0 2px rgba(221, 160, 95, 0.35); }
+.ac-theme-preview { display: block; height: 84px; border-radius: 12px; padding: 10px; overflow: hidden; }
+.ac-theme-tile--light .ac-theme-preview { background: linear-gradient(135deg, #f6f3ec, #e9e4d8); }
+.ac-theme-tile--dark .ac-theme-preview { background: linear-gradient(135deg, #1c1a15, #2a2620); }
+.ac-theme-tile--system .ac-theme-preview { background: linear-gradient(90deg, #f6f3ec 50%, #1c1a15 50%); }
+.ac-theme-preview-glass {
+  display: block; height: 100%; width: 70%; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.35); border: 1px solid rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.ac-theme-tile--dark .ac-theme-preview-glass { background: rgba(26, 30, 42, 0.55); border-color: rgba(255, 255, 255, 0.12); }
+.ac-theme-label { font-weight: 600; }
+.ac-theme-hint { font-size: 0.85rem; opacity: 0.75; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-page--settings::before { animation: none; }
+}
+
+/* Word and PowerPoint: shown as the document. Scrolls inside its own frame on every screen size. */
+.ac-reader > .ac-office { order: 1; }
+.ac-office { display: grid; gap: 8px; }
+.ac-office-host { overflow: auto; max-width: 100%; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+.ac-office-host .docx-wrapper { background: transparent; padding: 12px 0; }
+
+/* Artwork in Stellun's colours (images, not SVG). Slow, and still when the phone asks for less motion. */
+.ac-page--settings::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/art/settings-stars.png") center / cover no-repeat;
+  opacity: 0.5;
+}
+.ac-shell[data-academy-theme="light"] .ac-page--settings::after { opacity: 0.14; }
+
+.ac-page--dash { position: relative; isolation: isolate; }
+.ac-page--dash::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/art/dashboard-aurora.png") center / cover no-repeat;
+  opacity: 0.42;
+  animation: ac-breathe 16s ease-in-out infinite alternate;
+}
+.ac-shell[data-academy-theme="light"] .ac-page--dash::before { opacity: 0.14; }
+@keyframes ac-breathe {
+  from { opacity: 0.34; transform: scale(1); }
+  to { opacity: 0.5; transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-page--dash::before { animation: none; }
+}
