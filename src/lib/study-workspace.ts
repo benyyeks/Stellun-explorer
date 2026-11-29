@@ -3,6 +3,7 @@
 // cannot flip every row.
 
 import { useCallback, useEffect, useState } from "react";
+import { noteLocalWrite } from "@/lib/academy-sync";
 import { BOOK_TOPICS, BOOKS } from "@/lib/books";
 
 export type LearningMode = "beginner" | "intermediate" | "advanced" | "exam-prep";
@@ -252,6 +253,8 @@ function readAll(): StudyWorkspace[] {
 function writeAll(list: StudyWorkspace[]) {
   if (typeof localStorage === "undefined") return;
   localStorage.setItem(KEY, JSON.stringify(list));
+  noteLocalWrite(KEY);
+  window.dispatchEvent(new Event("stellun:workspaces-changed"));
 }
 
 export function buildStudyAskPrompt(workspace: StudyWorkspace | null, question: string): string {
@@ -278,6 +281,12 @@ export function useStudyWorkspaces() {
     writeAll(list);
     setWorkspaces(list);
     setReady(true);
+  }, []);
+
+  useEffect(() => {
+    const refresh = () => setWorkspaces(readAll());
+    window.addEventListener("stellun:workspaces-changed", refresh);
+    return () => window.removeEventListener("stellun:workspaces-changed", refresh);
   }, []);
 
   const create = useCallback(
