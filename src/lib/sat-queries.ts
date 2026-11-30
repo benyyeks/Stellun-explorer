@@ -36,12 +36,10 @@ export function satGroupQuery(group: SatGroup) {
   return queryOptions({
     queryKey: ["stellun", "sats", group],
     queryFn: () => getSatellites({ data: { group } }),
-    staleTime: heavy ? 5_000 : 30 * 60_000,
-    refetchInterval: (query) => {
-      if (!heavy) return false;
-      const res = query.state.data as { isStale?: boolean } | undefined;
-      return res?.isStale ? 3_000 : 5 * 60_000;
-    },
+    // Heavy groups are multi‑MB. Refetching every few seconds forces the
+    // page to re-parse and re-seed the globe and is a common crash trigger.
+    staleTime: heavy ? 15 * 60_000 : 30 * 60_000,
+    refetchInterval: heavy ? 20 * 60_000 : false,
     retry: 1,
   });
 }
