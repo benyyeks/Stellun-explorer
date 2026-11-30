@@ -8,17 +8,27 @@ export const SYNC_KEYS = [
   "stellun:academy-prefs:v1",
   "stellun:notifications:v1",
   "stellun:reminder-state:v1",
+  "stellun:book-index:v1",
 ] as const;
+
+/** Per-book data (highlights, chat) has one key per book, so it is matched by prefix. */
+export const SYNC_PREFIXES = [
+  "stellun:reader-highlights:v3:",
+  "stellun:reader-chat:v1:",
+  "stellun:office-highlights:v1:",
+] as const;
+const isBookData = (key: string) => SYNC_PREFIXES.some((p) => key.startsWith(p));
 
 const CHANGE_EVENTS: Record<string, string> = {
   "stellun:study-workspaces:v1": "stellun:workspaces-changed",
   "stellun:academy-prefs:v1": "stellun:academy-prefs-changed",
   "stellun:notifications:v1": "stellun:notices-changed",
   "stellun:reminder-state:v1": "stellun:notices-changed",
+  "stellun:book-index:v1": "stellun:book-index-changed",
 };
 
 const stampKey = (key: string) => `stellun:sync-stamp:${key}`;
-const isSyncKey = (key: string) => (SYNC_KEYS as readonly string[]).includes(key);
+const isSyncKey = (key: string) => (SYNC_KEYS as readonly string[]).includes(key) || isBookData(key);
 
 let activeUser: string | null = null;
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
@@ -80,7 +90,7 @@ export async function pullAcademyState(): Promise<boolean> {
     if (serverStamp > localStamp + 500) {
       window.localStorage.setItem(row.key, JSON.stringify(row.value));
       window.localStorage.setItem(stampKey(row.key), row.updated_at);
-      const eventName = CHANGE_EVENTS[row.key];
+      const eventName = CHANGE_EVENTS[row.key] ?? (isBookData(row.key) ? "stellun:reader-data-changed" : undefined);
       if (eventName) window.dispatchEvent(new Event(eventName));
       changed = true;
     } else if (localStamp > serverStamp + 500 && window.localStorage.getItem(row.key) !== null) {
@@ -88,8 +98,9 @@ export async function pullAcademyState(): Promise<boolean> {
     }
   }
   // Anything saved only on this device goes up to the account.
-  for (const key of SYNC_KEYS) {
-    if (!seen.has(key) && window.localStorage.getItem(key) !== null) pending.add(key);
+  for (let i = 0; i < window.localStorage.length; i++) {
+    const key = window.localStorage.key(i);
+    if (key && isSyncKey(key) && !seen.has(key)) pending.add(key);
   }
   if (pending.size > 0) await pushPending();
   return changed;

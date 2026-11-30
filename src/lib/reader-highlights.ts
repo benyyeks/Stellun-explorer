@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { noteLocalWrite } from "@/lib/academy-sync";
 
 export type HighlightColor = "amber" | "blue" | "green";
 export type HighlightRect = { left: number; top: number; width: number; height: number };
@@ -54,6 +55,7 @@ function readStore(key: string): ReaderHighlight[] {
 function writeStore(key: string, list: ReaderHighlight[]) {
   try {
     window.localStorage.setItem(key, JSON.stringify(list));
+    noteLocalWrite(key);
   } catch {
     /* storage full or blocked: the list stays in memory for this visit */
   }
@@ -88,7 +90,7 @@ export function readHighlightsForBooks(bookIds: string[]): ReaderHighlight[] {
 /** Removes a book's highlights, used when the book is removed. */
 export function clearHighlightsFor(bookId: string) {
   try {
-    window.localStorage.removeItem(keyFor(bookId));
+    writeStore(keyFor(bookId), []);
   } catch {
     /* nothing to clean up */
   }
@@ -133,4 +135,9 @@ export function useReaderHighlights(bookId: string | null) {
   };
 
   return { highlights, addHighlight, renameHighlight, removeHighlight };
+}
+
+/** True if this book has any saved highlights on this device. */
+export function hasHighlightsFor(bookId: string): boolean {
+  return readStore(keyFor(bookId)).length > 0;
 }
