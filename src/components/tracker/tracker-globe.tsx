@@ -8,7 +8,7 @@
 // Earth imagery. The globe is rendered in the ECEF frame (Earth-fixed), so
 // no counter-rotation is needed.
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Stars, Line, Html, useTexture } from "@react-three/drei";
@@ -115,46 +115,70 @@ function Satellites({ tles, color, selectedId, highlightIds, onSelect, altitudeS
   const sprite = useMemo(() => makeDotTexture(), []);
   const positions = useMemo(() => new Float32Array(tles.length * 3), [tles]);
 
-  // Seed positions once so the first frame is not a clump at the origin.
+  // Seed positions in small RAF chunks so opening Starlink/active does not
+  // freeze the main thread (that freeze is what often ends in Signal lost).
   useEffect(() => {
     _altScale = altitudeScale;
-    const now = simNow();
-    for (let i = 0; i < tles.length; i++) {
-      const tle = tles[i]!;
-      const s = propagateSat(tle, now);
-      const [x, y, z] = geoToScene(s.lat, s.lon, s.alt);
-      positions[i * 3] = x;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = z;
-    }
-    const attr = geomRef.current?.getAttribute("position") as THREE.BufferAttribute | undefined;
-    if (attr) attr.needsUpdate = true;
-    geomRef.current?.computeBoundingSphere();
+    let i = 0;
+    let raf = 0;
+    const CHUNK = 250;
+    const step = () => {
+      const now = simNow();
+      const end = Math.min(i + CHUNK, tles.length);
+      for (; i < end; i++) {
+        const tle = tles[i];
+        if (!tle) continue;
+        try {
+          const s = propagateSat(tle, now);
+          const [x, y, z] = geoToScene(s.lat, s.lon, s.alt);
+          positions[i * 3] = x;
+          positions[i * 3 + 1] = y;
+          positions[i * 3 + 2] = z;
+        } catch {
+          // Skip a bad element rather than killing the whole scene.
+        }
+      }
+      const attr = geomRef.current?.getAttribute("position") as THREE.BufferAttribute | undefined;
+      if (attr) attr.needsUpdate = true;
+      if (i < tles.length) {
+        raf = requestAnimationFrame(step);
+      } else {
+        geomRef.current?.computeBoundingSphere();
+      }
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
   }, [tles, positions, altitudeScale]);
 
-  // Live motion: small groups are propagated every frame; large groups
-  // (Starlink, active) in a rolling batch so each satellite still updates
-  // several times a second without stalling phones.
+  // Live motion: hard cap how many objects we propagate per frame so phones
+  // stay responsive with full catalogs (10k+). Cursor still walks the whole set.
   const cursor = useRef(0);
   useFrame(() => {
     const n = tles.length;
     if (!n) return;
     _altScale = altitudeScale;
     const now = simNow();
-    const batch = n <= 600 ? n : Math.ceil(n / 4);
+    // ~200–400 prop/frame keeps 60fps on mid phones; full catalog still animates.
+    const batch = n <= 400 ? n : Math.min(400, Math.max(120, Math.ceil(n / 40)));
     for (let k = 0; k < batch; k++) {
       const i = (cursor.current + k) % n;
-      const s = propagateSat(tles[i]!, now);
-      const [x, y, z] = geoToScene(s.lat, s.lon, s.alt);
-      positions[i * 3] = x;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = z;
+      const tle = tles[i];
+      if (!tle) continue;
+      try {
+        const s = propagateSat(tle, now);
+        const [x, y, z] = geoToScene(s.lat, s.lon, s.alt);
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+      } catch {
+        /* keep last position */
+      }
     }
     cursor.current = (cursor.current + batch) % n;
     const attr = geomRef.current?.getAttribute("position") as THREE.BufferAttribute | undefined;
     if (attr) attr.needsUpdate = true;
     acc.current += 1;
-    if (acc.current % 60 === 0) geomRef.current?.computeBoundingSphere();
+    if (acc.current % 90 === 0) geomRef.current?.computeBoundingSphere();
   });
 
   return (
@@ -341,6 +365,44 @@ function FrameCamera({ altKm, altitudeScale, tick }: { altKm: number | null | un
   return null;
 }
 
+/** Keeps a WebGL/scene crash inside the globe instead of the whole app (Signal lost). */
+class GlobeErrorBoundary extends Component<
+  { children: ReactNode; onRetry?: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(err: unknown) {
+    console.error("[tracker-globe]", err);
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="scene-boot" role="alert">
+          <p className="ac-small">The 3D view paused after a graphics error.</p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              this.setState({ failed: false });
+              this.props.onRetry?.();
+            }}
+          >
+            Reload view
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+
 export default function TrackerGlobe({
   tles,
   color,
@@ -355,13 +417,25 @@ export default function TrackerGlobe({
   highlightIds = [],
   frameAltKm = null,
 }: TrackerGlobeProps) {
+  const [canvasKey, setCanvasKey] = useState(0);
+
   return (
+    <GlobeErrorBoundary onRetry={() => setCanvasKey((k) => k + 1)}>
     <Canvas
+      key={canvasKey}
       camera={{ position: [0, 1.3, 5.8], fov: 42, near: 0.1, far: 200 }}
-      dpr={[1, 2]}
-      gl={{ antialias: true, preserveDrawingBuffer: true }}
-      onCreated={({ raycaster }) => {
+      // Cap pixel ratio on phones — full catalogs + dpr 2 exhausts GPU memory.
+      dpr={[1, typeof window !== "undefined" && window.devicePixelRatio > 1.5 ? 1.5 : 2]}
+      gl={{ antialias: true, preserveDrawingBuffer: false, powerPreference: "high-performance" }}
+      onCreated={({ raycaster, gl }) => {
         raycaster.params.Points = { threshold: 0.05 };
+        const el = gl.domElement;
+        const onLost = (e: Event) => {
+          e.preventDefault();
+          console.warn("[tracker-globe] WebGL context lost — remounting canvas");
+          setCanvasKey((k) => k + 1);
+        };
+        el.addEventListener("webglcontextlost", onLost, false);
       }}
       onPointerMissed={() => onSelect(null)}
     >
@@ -405,6 +479,7 @@ export default function TrackerGlobe({
         dampingFactor={0.08}
       />
     </Canvas>
+    </GlobeErrorBoundary>
   );
 }
 
