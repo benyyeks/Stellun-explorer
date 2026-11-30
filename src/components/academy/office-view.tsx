@@ -1,16 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Shows a Word (.docx) or PowerPoint (.pptx) file as it looks in the document:
- * Word pages in order, PowerPoint slides in order. Runs in the browser only.
+ * Word (.docx) / PowerPoint (.pptx) preview for Academy.
+ *
+ * Libraries load at runtime from a CDN (not from node_modules), so the
+ * Cloudflare build does not need docx-preview or pptx-preview installed.
+ * Bare package names must never appear in this file — Rolldown resolves them
+ * at build time and the frozen lockfile does not include those packages.
  */
-export function OfficeView({ kind, buffer }: { kind: "docx" | "pptx"; buffer: ArrayBuffer }) {
+async function importFromCdn(url: string): Promise<Record<string, unknown>> {
+  // Variable + @vite-ignore keeps the bundler from trying to resolve a package name.
+  return import(/* @vite-ignore */ url) as Promise<Record<string, unknown>>;
+}
+
+const DOCX_CDN = "https://esm.sh/docx-preview@0.4.1";
+const PPTX_CDN = "https://esm.sh/pptx-preview@1.0.7";
+
+export function OfficeView({
+  kind,
+  buffer,
+}: {
+  kind: "docx" | "pptx";
+  buffer: ArrayBuffer;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+
     let cancelled = false;
     setStatus("loading");
     host.innerHTML = "";
@@ -18,7 +37,13 @@ export function OfficeView({ kind, buffer }: { kind: "docx" | "pptx"; buffer: Ar
     (async () => {
       try {
         if (kind === "docx") {
-          const { renderAsync } = await import("docx-preview");
+          const mod = await importFromCdn(DOCX_CDN);
+          const renderAsync = mod.renderAsync as (
+            data: Blob,
+            body: HTMLElement,
+            style: HTMLElement,
+            opts: Record<string, unknown>,
+          ) => Promise<void>;
           const styles = document.createElement("div");
           const body = document.createElement("div");
           host.append(styles, body);
@@ -32,9 +57,17 @@ export function OfficeView({ kind, buffer }: { kind: "docx" | "pptx"; buffer: Ar
             useBase64URL: true,
           });
         } else {
-          const { init } = await import("pptx-preview");
+          const mod = await importFromCdn(PPTX_CDN);
+          const init = mod.init as (
+            el: HTMLElement,
+            opts: { width: number; height: number; mode: string },
+          ) => { preview: (buf: ArrayBuffer) => Promise<void> };
           const width = Math.max(320, Math.min(host.clientWidth || 960, 1280));
-          const previewer = init(host, { width, height: Math.round((width * 9) / 16), mode: "list" });
+          const previewer = init(host, {
+            width,
+            height: Math.round((width * 9) / 16),
+            mode: "list",
+          });
           await previewer.preview(buffer);
         }
         if (!cancelled) setStatus("ready");
@@ -50,10 +83,13 @@ export function OfficeView({ kind, buffer }: { kind: "docx" | "pptx"; buffer: Ar
 
   return (
     <div className="ac-office" aria-busy={status === "loading"}>
-      {status === "loading" && <p className="ac-small ac-muted">Preparing the document…</p>}
+      {status === "loading" && (
+        <p className="ac-small ac-muted">Preparing the document…</p>
+      )}
       {status === "error" && (
         <p className="ac-error" role="alert">
-          This file could not be displayed. Stellun can still use its text for the study assistant.
+          This file could not be displayed. Stellun can still use its text for
+          the study assistant.
         </p>
       )}
       <div ref={hostRef} className="ac-office-host" />
