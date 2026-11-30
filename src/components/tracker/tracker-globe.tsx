@@ -12,6 +12,7 @@ import React, { Component, Suspense, useEffect, useMemo, useRef, useState, type 
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Stars, Line, Html, useTexture } from "@react-three/drei";
+import { isTapGesture } from "@/lib/tap-gesture";
 import { propagateSat, RE_EARTH, type TLE } from "@/lib/satellite";
 import { DEG } from "@/lib/astronomy";
 import { simNow, simNowMs } from "@/lib/sim-clock";
@@ -183,8 +184,9 @@ function Satellites({ tles, color, selectedId, highlightIds, onSelect, altitudeS
 
   return (
     <points
-      onPointerDown={(e) => {
+      onPointerUp={(e) => {
         e.stopPropagation();
+        if (!isTapGesture()) return;
         const idx = e.index;
         onSelect(idx !== undefined ? (tles[idx] ?? null) : null);
       }}
@@ -323,12 +325,48 @@ function ZoomCommand({ cmd }: { cmd: number }) {
     last.current = cmd;
     camera.position.multiplyScalar(factor);
     const len = camera.position.length();
-    if (len < 2.7) camera.position.setLength(2.7);
-    if (len > 30) camera.position.setLength(30);
+    if (len < 1.25) camera.position.setLength(1.25);
+    if (len > 60) camera.position.setLength(60);
     controls?.update?.();
   }, [cmd, camera, controls]);
   return null;
 }
+// Zooms out to the selected satellite and keeps it at the centre of the view.
+// Deselecting brings the view back to the Earth.
+function FocusSelected({ tle }: { tle: TLE | null }) {
+  const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null;
+  const lastId = useRef<string | null>(null);
+  const earth = useMemo(() => new THREE.Vector3(0, 0, 0), []);
+  useFrame(() => {
+    if (!controls) return;
+    if (!tle) {
+      lastId.current = null;
+      controls.target.lerp(earth, 0.08);
+      controls.update();
+      return;
+    }
+    let p: THREE.Vector3;
+    try {
+      const s = propagateSat(tle, simNow());
+      const [x, y, z] = geoToScene(s.lat, s.lon, s.alt);
+      p = new THREE.Vector3(x, y, z);
+    } catch {
+      return;
+    }
+    if (lastId.current !== tle.noradId) {
+      lastId.current = tle.noradId;
+      const away = camera.position.clone().sub(p);
+      if (away.lengthSq() < 1e-6) away.set(0, 0, 1);
+      away.setLength(9); // zoomed out far enough to see the satellite against the Earth
+      camera.position.copy(p.clone().add(away));
+    }
+    controls.target.lerp(p, 0.15);
+    controls.update();
+  });
+  return null;
+}
+
 export type TrackerGlobeProps = {
   tles: TLE[];
   color: string;
@@ -468,11 +506,12 @@ export default function TrackerGlobe({
       ).map((t) => (
         <SelectedSatellite key={t.noradId} tle={t} altitudeScale={altitudeScale} />
       ))}
+      <FocusSelected tle={selected ?? null} />
       <OrbitControls
         makeDefault
         enablePan={false}
-        minDistance={2.7}
-        maxDistance={30}
+        minDistance={1.25}
+        maxDistance={60}
         autoRotate={autoRotate}
         autoRotateSpeed={0.55}
         enableDamping
