@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Suspense, lazy, startTransition, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { parseOMMArray, propagateSat, type TLE } from "@/lib/satellite";
 import { satByIdQuery, satGroupQuery, type SatGroup } from "@/lib/sat-queries";
 import { fmtNum, timeAgo } from "@/lib/format";
@@ -697,9 +697,11 @@ function TrackerPage() {
                   setRegimeId(r.id);
                   setResetKey((k) => k + 1);
                   const first = r.groups[0]!;
-                  setGroup(first.id);
-                  setFilter("");
-                  setCompareIds([]);
+                  startTransition(() => {
+                    setGroup(first.id);
+                    setFilter("");
+                    setCompareIds([]);
+                  });
                 }}
               >
                 {r.label}
@@ -714,9 +716,11 @@ function TrackerPage() {
                 className={`chip ${group === g.id ? "chip-active" : ""}`}
                 aria-pressed={group === g.id}
                 onClick={() => {
-                  setGroup(g.id);
-                  setFilter("");
-                  setCompareIds([]);
+                  startTransition(() => {
+                    setGroup(g.id);
+                    setFilter("");
+                    setCompareIds([]);
+                  });
                 }}
               >
                 {g.label}
