@@ -70,8 +70,19 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+// Applies the chosen Display (Light / Dark) before the page paints. "Match device" removes the attribute.
+const SITE_THEME_SCRIPT = `(function(){try{
+var k="stellun:academy-prefs:v1";
+function apply(){try{var raw=localStorage.getItem(k);var v=raw?JSON.parse(raw).appearance:null;
+var r=document.documentElement;if(v==="light"||v==="dark"){r.setAttribute("data-theme",v);}else{r.removeAttribute("data-theme");}}catch(e){}}
+apply();
+window.addEventListener("stellun:academy-prefs-changed",apply);
+window.addEventListener("storage",function(e){if(e.key===k)apply();});
+}catch(e){}})();`;
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
+    scripts: [{ children: SITE_THEME_SCRIPT }],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
