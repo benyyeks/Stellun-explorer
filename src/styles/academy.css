@@ -3100,3 +3100,25 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
   .site-header .header-actions { justify-self: end; }
 }
 
+/* Books not on this device */
+.ac-missing { margin: 0 0 16px; padding: 16px; border-radius: 16px; border: 1px solid rgba(221, 160, 95, 0.5); background: rgba(221, 160, 95, 0.12); color: inherit; }
+.ac-missing-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ac-missing-head h2 { font-size: 1.05rem; margin: 0; }
+.ac-missing-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+.ac-missing-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.ac-missing-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ac-missing-check { display: inline-flex; align-items: center; gap: 6px; }
+.ac-missing-btn { border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 0.85rem; border: 1px solid rgba(128, 128, 128, 0.45); background: transparent; color: inherit; cursor: pointer; }
+.ac-missing-btn--primary { background: #1f3555; color: #f4efe4; border-color: #1f3555; }
+.ac-missing-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Word and PowerPoint highlights */
+.ac-office-mark { background: rgba(221, 160, 95, 0.42); color: inherit; border-radius: 3px; padding: 0 1px; }
+.ac-office-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 8px 10px; border-radius: 999px; background: #1f3555; color: #f4efe4; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.ac-office-bar button { border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; background: #dda05f; color: #1b1a14; }
+.ac-office-bar button + button { background: transparent; color: #f4efe4; border: 1px solid rgba(244, 239, 228, 0.4); }
+.ac-office-hls { margin-top: 16px; }
+.ac-office-hls ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.ac-office-hls li { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.ac-office-remove { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.8rem; white-space: nowrap; }
+
