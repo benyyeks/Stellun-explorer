@@ -44,6 +44,7 @@
   line-height: 1.5;
 }
 
+:root[data-theme="light"],
 .ac-shell[data-academy-theme="light"] {
   --ac-canvas: #f2f0ea;
   --ac-surface: #fdfcfa;
@@ -63,6 +64,7 @@
   --ac-shadow: 0 1px 3px rgba(35, 30, 20, 0.06);
 }
 
+:root[data-theme="dark"],
 .ac-shell[data-academy-theme="dark"] {
   --ac-canvas: #16140f;
   --ac-surface: #1c1a15;
@@ -1859,7 +1861,9 @@
     var(--color-bg);
 }
 
+:root[data-theme="light"],
 .ac-shell[data-academy-theme="light"] { --ac-glow: rgba(31, 53, 85, 0.16); }
+:root[data-theme="dark"],
 .ac-shell[data-academy-theme="dark"] { --ac-glow: rgba(140, 165, 214, 0.22); }
 @media (prefers-color-scheme: dark) {
   .ac-shell[data-academy-theme="system"] { --ac-glow: rgba(140, 165, 214, 0.22); }
@@ -2974,11 +2978,13 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 .ac-reader-namebar .ac-reader-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
 /* Glass follows the Academy's Light / Dark choice, not only the colours */
+:root[data-theme="light"],
 .ac-shell[data-academy-theme="light"] {
   --ac-glass: rgba(255, 255, 255, 0.62);
   --ac-glass-border: rgba(255, 255, 255, 0.78);
   --ac-glass-shadow: 0 12px 34px rgba(24, 36, 58, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
+:root[data-theme="dark"],
 .ac-shell[data-academy-theme="dark"] {
   --ac-glass: rgba(26, 30, 42, 0.55);
   --ac-glass-border: rgba(255, 255, 255, 0.09);
@@ -3057,7 +3063,7 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("/art/settings-stars.png") center / cover no-repeat;
+  background: url("/settings-stars.png") center / cover no-repeat;
   opacity: 0.5;
 }
 .ac-shell[data-academy-theme="light"] .ac-page--settings::after { opacity: 0.14; }
@@ -3069,7 +3075,7 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("/art/dashboard-aurora.png") center / cover no-repeat;
+  background: url("/dashboard-aurora.png") center / cover no-repeat;
   opacity: 0.42;
   animation: ac-breathe 16s ease-in-out infinite alternate;
 }
@@ -3081,3 +3087,12 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 @media (prefers-reduced-motion: reduce) {
   .ac-page--dash::before { animation: none; }
 }
+
+/* Settings page sections (anchor links) */
+.ac-section-stack { display: grid; gap: 16px; }
+.ac-settings-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 20px; }
+.ac-settings-nav a {
+  padding: 6px 12px; border-radius: 999px; text-decoration: none;
+  border: 1px solid var(--color-border); color: var(--color-text);
+}
+
