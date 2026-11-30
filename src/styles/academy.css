@@ -2993,27 +2993,6 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 
 /* Settings: a slow, animated background in Stellun's colours (CSS only, no images) */
 .ac-page--settings { position: relative; isolation: isolate; }
-.ac-page--settings::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(40% 35% at 15% 20%, rgba(221, 160, 95, 0.28), transparent 70%),
-    radial-gradient(38% 34% at 85% 15%, rgba(120, 140, 255, 0.24), transparent 70%),
-    radial-gradient(45% 40% at 60% 90%, rgba(150, 96, 31, 0.22), transparent 70%),
-    linear-gradient(160deg, #1b1d2e 0%, #14131c 100%);
-  background-size: 140% 140%;
-  animation: ac-drift 22s ease-in-out infinite alternate;
-}
-.ac-shell[data-academy-theme="light"] .ac-page--settings::before {
-  background:
-    radial-gradient(40% 35% at 15% 20%, rgba(221, 160, 95, 0.32), transparent 70%),
-    radial-gradient(38% 34% at 85% 15%, rgba(150, 170, 255, 0.28), transparent 70%),
-    radial-gradient(45% 40% at 60% 90%, rgba(221, 160, 95, 0.22), transparent 70%),
-    linear-gradient(160deg, #f7f4ec 0%, #ece8dd 100%);
-}
 @keyframes ac-drift {
   from { background-position: 0% 0%; }
   to { background-position: 100% 100%; }
@@ -3047,7 +3026,6 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 .ac-theme-hint { font-size: 0.85rem; opacity: 0.75; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ac-page--settings::before { animation: none; }
 }
 
 /* Word and PowerPoint: shown as the document. Scrolls inside its own frame on every screen size. */
@@ -3057,16 +3035,6 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 .ac-office-host .docx-wrapper { background: transparent; padding: 12px 0; }
 
 /* Artwork in Stellun's colours (images, not SVG). Slow, and still when the phone asks for less motion. */
-.ac-page--settings::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: url("/settings-stars.png") center / cover no-repeat;
-  opacity: 0.5;
-}
-.ac-shell[data-academy-theme="light"] .ac-page--settings::after { opacity: 0.14; }
 
 .ac-page--dash { position: relative; isolation: isolate; }
 .ac-page--dash::before {
@@ -3079,7 +3047,9 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
   opacity: 0.42;
   animation: ac-breathe 16s ease-in-out infinite alternate;
 }
-.ac-shell[data-academy-theme="light"] .ac-page--dash::before { opacity: 0.14; }
+.ac-shell[data-academy-theme="light"] .ac-page--dash::before { display: none; }
+:root[data-theme="light"] .ac-page--dash::before { display: none; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .ac-page--dash::before { display: none; } }
 @keyframes ac-breathe {
   from { opacity: 0.34; transform: scale(1); }
   to { opacity: 0.5; transform: scale(1.04); }
@@ -3094,5 +3064,39 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 .ac-settings-nav a {
   padding: 6px 12px; border-radius: 999px; text-decoration: none;
   border: 1px solid var(--color-border); color: var(--color-text);
+}
+
+/* Settings (dark mode): slow space background. Hidden in light mode. */
+.space-field { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #161a2a 0%, #0c0d14 60%, #09090e 100%); }
+.sf-star { position: absolute; border-radius: 50%; background: #f4efe4;
+  animation: sf-twinkle 4s ease-in-out infinite; }
+@keyframes sf-twinkle { 0%, 100% { opacity: 0.12; } 50% { opacity: var(--peak, 0.9); } }
+.sf-galaxy { position: absolute; border-radius: 50%; filter: blur(8px); opacity: 0.55;
+  animation: sf-spin 180s linear infinite; }
+.sf-galaxy--navy { background: radial-gradient(closest-side, rgba(31, 53, 85, 0.8), rgba(31, 53, 85, 0) 70%); }
+.sf-galaxy--amber { background: radial-gradient(closest-side, rgba(221, 160, 95, 0.32), rgba(221, 160, 95, 0) 70%); }
+@keyframes sf-spin { to { transform: rotate(360deg); } }
+.sf-comet { position: absolute; height: 2px; width: 180px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, rgba(221, 160, 95, 0), rgba(255, 236, 210, 0.95));
+  transform: rotate(-28deg); animation: sf-comet 12s linear infinite; }
+@keyframes sf-comet {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-28deg); }
+  4% { opacity: 1; }
+  14% { opacity: 0; transform: translate(-72vw, 46vh) rotate(-28deg); }
+  100% { opacity: 0; transform: translate(-72vw, 46vh) rotate(-28deg); }
+}
+:root[data-theme="light"] .space-field { display: none; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .space-field { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sf-star, .sf-galaxy, .sf-comet { animation: none; }
+  .sf-comet { display: none; }
+}
+
+/* Header on large screens: brand left, navigation centred on the page, actions right */
+@media (min-width: 1024px) {
+  .site-header .container { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 24px; }
+  .site-header .nav-desktop { justify-self: center; }
+  .site-header .header-actions { justify-self: end; }
 }
 
