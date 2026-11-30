@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Navigate, createFileRoute } from "@tanstack/react-router";
 import { browserPermission, requestBrowserPermission } from "@/lib/academy-notify";
 import { useEffect, useState } from "react";
 import {
@@ -54,6 +54,7 @@ function clampInt(raw: string, min: number, max: number, fallback: number): numb
 }
 
 function AcademySettingsPage() {
+  return <Navigate to="/settings" />;
   const [section, setSection] = useState<SectionId>("goals");
 
   return (
@@ -96,7 +97,7 @@ function AcademySettingsPage() {
   );
 }
 
-function GoalsSection() {
+export function GoalsSection() {
   const [prefs, save] = useAcademyPrefs();
   const [profile, setProfile] = useState<AcademyProfile | null>(null);
 
@@ -214,7 +215,7 @@ function GoalsSection() {
   );
 }
 
-function ReadingSection() {
+export function ReadingSection() {
   const [prefs, save] = useAcademyPrefs();
   const sizes: { id: AcademyTextSize; label: string }[] = [
     { id: "small", label: "Small" },
@@ -251,7 +252,7 @@ function ReadingSection() {
   );
 }
 
-function DisplaySection() {
+export function DisplaySection() {
   const [prefs, save] = useAcademyPrefs();
   const tiles: { id: AcademyAppearance; label: string; hint: string }[] = [
     { id: "light", label: "Light", hint: "Bright glass" },
@@ -306,7 +307,7 @@ function Switch({
   );
 }
 
-function NotificationsSection() {
+export function NotificationsSection() {
   const [prefs, save] = useAcademyPrefs();
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
   useEffect(() => setPermission(browserPermission()), []);
@@ -384,7 +385,7 @@ function NotificationsSection() {
   );
 }
 
-function DataSection() {
+export function DataSection() {
   const { workspaces, remove, ready } = useStudyWorkspaces();
   const [prefs] = useAcademyPrefs();
   const [message, setMessage] = useState("");

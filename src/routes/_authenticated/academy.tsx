@@ -43,7 +43,7 @@ const NAV = [
   { to: "/academy/practice", label: "Practice", end: false },
   { to: "/academy/progress", label: "Your progress", end: false },
   { to: "/academy/quiz", label: "Quick quiz", end: false },
-  { to: "/academy/settings", label: "Settings", end: false },
+  { to: "/settings", label: "Settings", end: false },
 ] as const;
 
 function AcademyLayout() {
@@ -115,7 +115,7 @@ function AcademyLayout() {
             )}
           </ul>
         </nav>
-        <p className="ac-side-foot">Your workspaces and settings are saved in this browser.</p>
+        <p className="ac-side-foot">Your workspaces and settings save to your account.</p>
       </aside>
 
       <div className="ac-main">
