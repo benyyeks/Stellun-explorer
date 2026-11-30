@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import "@/styles/academy.css";
+import { SpaceField } from "@/components/site/space-field";
 import {
   DataSection,
   DisplaySection,
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 function SettingsPage() {
   return (
     <div className="ac-page ac-page--settings">
+      <SpaceField />
       <h1>Settings</h1>
       <p className="ac-setting-help">Changes save to your account and sync across your devices.</p>
       <nav className="ac-settings-nav" aria-label="Settings sections">
