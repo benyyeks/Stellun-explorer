@@ -16,6 +16,8 @@ import { askStellun } from "@/lib/reader-ask";
 import { buildExcerpt, indexBook, type BookIndex } from "@/lib/book-context";
 import { readDocx, readPptx } from "@/lib/office-text";
 import { OfficeView } from "@/components/academy/office-view";
+import { MissingBooks } from "@/components/academy/missing-books";
+import { noteLocalWrite } from "@/lib/academy-sync";
 import {
   clearHighlightsFor,
   migrateLegacyHighlights,
@@ -162,6 +164,7 @@ function saveChat(bookId: string, messages: ChatMsg[]) {
   try {
     const keep = messages.filter((m) => m.status === "done" || m.status === "error").slice(-CHAT_KEEP);
     window.localStorage.setItem(`stellun:reader-chat:v1:${bookId}`, JSON.stringify(keep));
+      noteLocalWrite(`stellun:reader-chat:v1:${bookId}`);
   } catch {
     /* storage full or blocked: the chat stays for this visit */
   }
@@ -365,14 +368,10 @@ function WorkspaceReader({ workspaceId }: { workspaceId: string }) {
   };
 
   const removeBook = async (rec: LibraryBook) => {
-    if (!window.confirm(`Remove “${rec.name}”, its highlights, and its chat from this device?`)) return;
-    await library.remove(rec.id);
-    clearHighlightsFor(rec.id);
-    try {
-      window.localStorage.removeItem(`stellun:reader-chat:v1:${rec.id}`);
-    } catch {
-      /* nothing to clean up */
-    }
+    if (!window.confirm(`Remove “${rec.name}” from all your devices? Your notes stay.`)) return;
+    const deleteHighlights = window.confirm(`Also delete the highlights and chat for “${rec.name}”?
+OK deletes them. Cancel keeps them.`);
+    await library.remove(rec.id, !deleteHighlights);
     if (bookId === rec.id) {
       setDoc(null);
       setBookId(null);
@@ -640,6 +639,11 @@ function WorkspaceReader({ workspaceId }: { workspaceId: string }) {
         </div>
       </header>
 
+      <MissingBooks
+        missing={library.missing}
+        onReupload={(entry, file) => library.reupload(entry, file)}
+        onRemove={(entry, deleteHighlights) => library.remove(entry.id, !deleteHighlights)}
+      />
       <div className="ac-split" data-panel={doc && panelOpen ? "open" : "closed"}>
         <section className="ac-reader" aria-label="Reading area" ref={sectionRef}>
           {current && (
@@ -783,7 +787,7 @@ function WorkspaceReader({ workspaceId }: { workspaceId: string }) {
             </>
           )}
 
-          {doc?.kind === "office" && <OfficeView kind={doc.officeKind} buffer={doc.buffer} />}
+          {doc?.kind === "office" && <OfficeView kind={doc.officeKind} buffer={doc.buffer} bookId={bookId ?? ""} />}
 
           {doc?.kind === "text" && (
             <>
