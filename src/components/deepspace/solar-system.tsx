@@ -11,6 +11,7 @@
 // positions with the documented physics fallback from src/lib/satellite.ts.
 
 import { Suspense, useEffect, useMemo, useRef } from "react";
+import { isTapGesture } from "@/lib/tap-gesture";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Stars, Line, Html, useTexture } from "@react-three/drei";
@@ -129,7 +130,8 @@ function Sun({ selected, onSelect }: { selected: boolean; onSelect: () => void }
   return (
     <group>
       <mesh
-        onPointerDown={(e) => {
+        onPointerUp={(e) => {
+                  if (!isTapGesture()) return;
           e.stopPropagation();
           onSelect();
         }}
@@ -216,7 +218,8 @@ function Planets({ jdRef, positionsRef, selected, onSelect }: SystemProps) {
               }}
             >
               <mesh
-                onPointerDown={(e) => {
+                onPointerUp={(e) => {
+                  if (!isTapGesture()) return;
                   e.stopPropagation();
                   onSelect({ kind: "planet", key });
                 }}
@@ -289,7 +292,8 @@ function Probes({ jdRef, positionsRef, selected, onSelect }: SystemProps) {
             }}
           >
             <mesh
-              onPointerDown={(e) => {
+              onPointerUp={(e) => {
+                  if (!isTapGesture()) return;
                 e.stopPropagation();
                 onSelect({ kind: "probe", key });
               }}
@@ -417,7 +421,7 @@ export default function SolarSystemScene({
         makeDefault
         enableDamping
         dampingFactor={0.08}
-        minDistance={4}
+        minDistance={0.5}
         maxDistance={4200}
       />
     </Canvas>
