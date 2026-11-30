@@ -50,8 +50,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #16140f;
+  :root:not([data-theme]) { --color-bg: #16140f;
     --color-bg-solid: #1c1a15;
     --surface-rgb: 28, 26, 21;
     --surface-alpha: 0.55;
@@ -80,8 +79,7 @@
     --accent-wash: rgba(140, 165, 214, 0.08);
     --color-surface: rgba(28, 26, 21, 0.9);
     --color-text-soft: #b3ac9d;
-    color-scheme: dark;
-  }
+    color-scheme: dark; }
 }
 
 /* Deep blue accent surface, used behind hero areas and feature panels. */
@@ -3361,8 +3359,8 @@ html, body { overflow-x: clip; }
 .brand-mark-dark { display: none !important; }
 
 @media (prefers-color-scheme: dark) {
-  .brand-mark-light { display: none !important; }
-  .brand-mark-dark { display: block !important; }
+  :root:not([data-theme]) .brand-mark-light { display: none !important; }
+  :root:not([data-theme]) .brand-mark-dark { display: block !important; }
 }
 
 /* Navy panels always use the dark icon */
@@ -3404,8 +3402,8 @@ html, body { overflow-x: clip; }
 .brand-mark-dark { display: none !important; }
 
 @media (prefers-color-scheme: dark) {
-  .brand-mark-light { display: none !important; }
-  .brand-mark-dark { display: block !important; }
+  :root:not([data-theme]) .brand-mark-light { display: none !important; }
+  :root:not([data-theme]) .brand-mark-dark { display: block !important; }
 }
 
 .accent-panel .brand-mark-light { display: none !important; }
@@ -3436,8 +3434,8 @@ html, body { overflow-x: clip; }
 .brand-word-dark { display: none !important; }
 
 @media (prefers-color-scheme: dark) {
-  .brand-word-light { display: none !important; }
-  .brand-word-dark { display: block !important; }
+  :root:not([data-theme]) .brand-word-light { display: none !important; }
+  :root:not([data-theme]) .brand-word-dark { display: block !important; }
 }
 
 .accent-panel .brand-word-light { display: none !important; }
@@ -3569,8 +3567,8 @@ html, body { overflow-x: clip; }
 .brand-mark-dark { display: none !important; }
 
 @media (prefers-color-scheme: dark) {
-  .brand-mark-light { display: none !important; }
-  .brand-mark-dark { display: block !important; }
+  :root:not([data-theme]) .brand-mark-light { display: none !important; }
+  :root:not([data-theme]) .brand-mark-dark { display: block !important; }
 }
 
 .accent-panel .brand-mark-light { display: none !important; }
@@ -3600,11 +3598,9 @@ html, body { overflow-x: clip; }
 }
 
 @media (prefers-color-scheme: dark) {
-  .brand-word-text { color: #f1f5f9; }
-  .brand-word-pill {
-    border-color: rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.08);
-  }
+  :root:not([data-theme]) .brand-word-text { color: #f1f5f9; }
+  :root:not([data-theme]) .brand-word-pill { border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08); }
 }
 
 /* Hide legacy PNG wordmark if any old markup remains */
@@ -3682,8 +3678,8 @@ html, body { overflow-x: clip; }
 .brand-mark-dark { display: none !important; }
 
 @media (prefers-color-scheme: dark) {
-  .brand-mark-light { display: none !important; }
-  .brand-mark-dark { display: block !important; }
+  :root:not([data-theme]) .brand-mark-light { display: none !important; }
+  :root:not([data-theme]) .brand-mark-dark { display: block !important; }
 }
 
 .accent-panel .brand-mark-light { display: none !important; }
@@ -3719,10 +3715,10 @@ html, body { overflow-x: clip; }
 .brand-word-dark { display: none !important; }
 
 @media (prefers-color-scheme: dark) {
-  .brand-word-light { display: none !important; }
-  .brand-word-dark { display: block !important; }
-  .brand-word-img { height: 30px; max-width: min(190px, 44vw); }
-  .brand-word-img img { height: 30px; }
+  :root:not([data-theme]) .brand-word-light { display: none !important; }
+  :root:not([data-theme]) .brand-word-dark { display: block !important; }
+  :root:not([data-theme]) .brand-word-img { height: 30px; max-width: min(190px, 44vw); }
+  :root:not([data-theme]) .brand-word-img img { height: 30px; }
 }
 
 /* Navy / accent panels → light wordmark */
@@ -4404,8 +4400,8 @@ html, body { overflow-x: clip; }
 .brand-mark-dark { display: none !important; }
 
 @media (prefers-color-scheme: dark) {
-  .brand-mark-light { display: none !important; }
-  .brand-mark-dark { display: block !important; }
+  :root:not([data-theme]) .brand-mark-light { display: none !important; }
+  :root:not([data-theme]) .brand-mark-dark { display: block !important; }
 }
 
 .accent-panel .brand-mark-light { display: none !important; }
@@ -4440,8 +4436,8 @@ html, body { overflow-x: clip; }
 .brand-word-dark { display: none !important; }
 
 @media (prefers-color-scheme: dark) {
-  .brand-word-light { display: none !important; }
-  .brand-word-dark { display: block !important; }
+  :root:not([data-theme]) .brand-word-light { display: none !important; }
+  :root:not([data-theme]) .brand-word-dark { display: block !important; }
 }
 
 .accent-panel .brand-word-light { display: none !important; }
@@ -4530,9 +4526,7 @@ html, body { overflow-x: clip; }
 }
 
 @media (prefers-color-scheme: light) {
-  .auth-tab.is-active {
-    color: #0b1220;
-  }
+  :root:not([data-theme]) .auth-tab.is-active { color: #0b1220; }
 }
 
 .auth-submit {
@@ -6718,3 +6712,58 @@ main > section:nth-of-type(even) .section-lead {
 .regime-tab { flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) { .trk-skel-bar, .trk-skel-block { animation: none; } }
 
+/* Site-wide Display choice (set on <html data-theme>). Overrides the device setting. */
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { --color-bg: #16140f;
+    --color-bg-solid: #1c1a15;
+    --surface-rgb: 28, 26, 21;
+    --surface-alpha: 0.55;
+    --surface-alpha-strong: 0.80;
+    --color-border: rgba(255, 250, 240, 0.09);
+    --color-border-strong: rgba(255, 250, 240, 0.17);
+    --color-text: #efece4;
+    --color-text-muted: #b3ac9d;
+    --color-text-faint: #7d766a;
+    --color-accent: #8ca5d6;
+    --color-accent-strong: #a9bee3;
+    --color-accent-soft: rgba(140, 165, 214, 0.14);
+    --color-highlight: #dda05f;
+    --color-highlight-strong: #e8b47c;
+    --color-highlight-soft: rgba(221, 160, 95, 0.15);
+    --color-success: #6bbf82;
+    --color-warning: #dda05f;
+    --color-danger: #e0806e;
+    --shadow-glass: 0 10px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-glass-hover: 0 18px 54px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --accent-panel: #16273f;
+    --accent-panel-solid: #1a2a44;
+    --accent-panel-text: #e9ecf3;
+    --accent-panel-text-muted: rgba(233, 236, 243, 0.72);
+    --accent-panel-border: rgba(160, 185, 225, 0.18);
+    --accent-wash: rgba(140, 165, 214, 0.08);
+    --color-surface: rgba(28, 26, 21, 0.9);
+    --color-text-soft: #b3ac9d;
+    color-scheme: dark; }
+:root[data-theme="dark"] .brand-mark-light { display: none !important; }
+:root[data-theme="dark"] .brand-mark-dark { display: block !important; }
+:root[data-theme="dark"] .brand-mark-light { display: none !important; }
+:root[data-theme="dark"] .brand-mark-dark { display: block !important; }
+:root[data-theme="dark"] .brand-word-light { display: none !important; }
+:root[data-theme="dark"] .brand-word-dark { display: block !important; }
+:root[data-theme="dark"] .brand-mark-light { display: none !important; }
+:root[data-theme="dark"] .brand-mark-dark { display: block !important; }
+:root[data-theme="dark"] .brand-word-text { color: #f1f5f9; }
+:root[data-theme="dark"] .brand-word-pill { border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08); }
+:root[data-theme="dark"] .brand-mark-light { display: none !important; }
+:root[data-theme="dark"] .brand-mark-dark { display: block !important; }
+:root[data-theme="dark"] .brand-word-light { display: none !important; }
+:root[data-theme="dark"] .brand-word-dark { display: block !important; }
+:root[data-theme="dark"] .brand-word-img { height: 30px; max-width: min(190px, 44vw); }
+:root[data-theme="dark"] .brand-word-img img { height: 30px; }
+:root[data-theme="dark"] .brand-mark-light { display: none !important; }
+:root[data-theme="dark"] .brand-mark-dark { display: block !important; }
+:root[data-theme="dark"] .brand-word-light { display: none !important; }
+:root[data-theme="dark"] .brand-word-dark { display: block !important; }
+:root[data-theme="light"] .auth-tab.is-active { color: #0b1220; }
