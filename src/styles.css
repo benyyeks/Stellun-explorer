@@ -9955,9 +9955,42 @@ main > section:nth-of-type(even) .section-lead {
 .pr-score { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.9rem; color: var(--color-text-muted); }
 .pr-puzzle { display: grid; gap: 14px; justify-items: center; }
 .pr-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(92vw, 360px); aspect-ratio: 1; padding: 6px; border-radius: 16px; background: var(--color-accent-soft); }
-.pr-tile { border: 0; border-radius: 10px; background-repeat: no-repeat; background-color: var(--color-bg-solid); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); cursor: pointer; padding: 0; }
-.pr-tile--blank { background: transparent; box-shadow: none; cursor: default; }
-.pr-tile--solved { box-shadow: 0 0 0 2px var(--color-success); }
+.pr-tile {
+  border: 0;
+  border-radius: 10px;
+  background-repeat: no-repeat;
+  background-color: var(--color-bg-solid);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  outline: 2px solid rgba(255, 255, 255, 0.22);
+  outline-offset: -2px;
+}
+.pr-tile--blank { background: transparent; box-shadow: none; cursor: default; outline: 1px dashed rgba(255,255,255,0.2); }
+.pr-tile--solved { box-shadow: 0 0 0 2px var(--color-success); outline-color: var(--color-success); }
+.pr-tile--home { outline-color: rgba(107, 191, 130, 0.55); }
+.pr-tile--away { outline-color: rgba(221, 160, 95, 0.65); }
+.pr-tile-num {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 4px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f4efe4;
+  background: rgba(15, 18, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+  z-index: 1;
+}
 .pr-caption { font-size: 0.82rem; color: var(--color-text-muted); text-align: center; margin: 0; }
 
 /* v7: puzzle reference picture */
@@ -10346,4 +10379,434 @@ html:has(.ac-shell[data-academy-theme="system"]) {
   .page-scaffold .page-hero {
     padding-block: clamp(20px, 5vw, 32px);
   }
+}
+
+/* ------------------------------------------------------------------
+   Daily plan flashcards — full-bleed image front, text back
+   ------------------------------------------------------------------ */
+.ac-fc-stage {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 12px auto 8px;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: #0b0c12;
+}
+.ac-fc-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transition: opacity 180ms ease;
+}
+.ac-fc-front { opacity: 1; }
+.ac-fc-back {
+  opacity: 0;
+  padding: 20px 18px;
+  background: var(--accent-panel-solid, #1f3555);
+  color: var(--accent-panel-text, #eef2f9);
+  justify-content: center;
+  gap: 10px;
+}
+.ac-fc-stage.is-flipped .ac-fc-front { opacity: 0; pointer-events: none; }
+.ac-fc-stage.is-flipped .ac-fc-back { opacity: 1; }
+.ac-fc-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ac-fc-caption {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 14px 16px 16px;
+  background: linear-gradient(transparent, rgba(8, 10, 16, 0.88));
+  color: #f4efe4;
+}
+.ac-fc-kicker {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #dda05f;
+  margin-bottom: 4px;
+}
+.ac-fc-term {
+  margin: 0;
+  font-family: var(--font-heading, Lora, Georgia, serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.ac-fc-answer {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.ac-fc-detail {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--accent-panel-text-muted, rgba(238, 242, 249, 0.74));
+}
+
+/* ------------------------------------------------------------------
+   Ask page — chat layout aligned with widget colours
+   ------------------------------------------------------------------ */
+.ask-page {
+  padding-top: var(--header-h, 68px);
+  min-height: calc(100dvh - var(--header-h, 68px));
+  display: flex;
+  flex-direction: column;
+}
+.ask-page-hero {
+  background: var(--accent-panel-solid, #1f3555);
+  color: var(--accent-panel-text, #eef2f9);
+  border-bottom: 1px solid var(--accent-panel-border, rgba(255,255,255,0.16));
+  padding: 28px 20px 24px;
+}
+.ask-page-hero-inner {
+  max-width: 920px;
+  margin: 0 auto;
+}
+.ask-page-kicker {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #dda05f;
+  font-weight: 600;
+}
+.ask-page-hero h1 {
+  margin: 0;
+  font-family: var(--font-heading, Lora, Georgia, serif);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 600;
+  color: #eef2f9;
+  letter-spacing: -0.02em;
+}
+.ask-page-lead {
+  margin: 8px 0 0;
+  max-width: 52ch;
+  color: var(--accent-panel-text-muted, rgba(238, 242, 249, 0.74));
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.ask-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 0;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  min-height: 0;
+}
+.ask-history {
+  border-right: 1px solid var(--color-border);
+  background: rgba(var(--surface-rgb), 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 16px 14px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100dvh - var(--header-h, 68px) - 120px);
+  position: sticky;
+  top: var(--header-h, 68px);
+  overflow: hidden;
+}
+.ask-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ask-history-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.ask-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ask-history-item,
+.ask-history-row {
+  border-radius: 12px;
+  border: 1px solid transparent;
+  padding: 10px 10px 8px;
+  background: transparent;
+}
+.ask-history-item.active,
+.ask-history-row.active {
+  border-color: color-mix(in srgb, var(--accent-panel-solid, #1f3555) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-panel-solid, #1f3555) 14%, transparent);
+}
+.ask-history-title {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ask-history-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+}
+.ask-history-actions { display: flex; gap: 8px; margin-top: 6px; }
+.ask-icon-btn {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-faint);
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0;
+}
+.ask-icon-btn:hover { color: #dda05f; }
+.ask-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: calc(100dvh - var(--header-h, 68px) - 120px);
+  padding: 16px 18px 20px;
+}
+.ask-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.ask-mode-bar button {
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.84rem;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.ask-mode-bar button:hover {
+  border-color: color-mix(in srgb, var(--accent-panel-solid, #1f3555) 50%, var(--color-border));
+  color: var(--color-text);
+}
+.ask-mode-bar button.active {
+  background: var(--accent-panel-solid, #1f3555);
+  border-color: var(--accent-panel-solid, #1f3555);
+  color: #eef2f9;
+}
+.ask-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: rgba(var(--surface-rgb), 0.55);
+}
+.ask-thread {
+  flex: 1;
+  min-height: 280px;
+  max-height: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 4px 16px;
+}
+.ask-empty {
+  margin: auto;
+  max-width: 420px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  padding: 32px 12px;
+}
+.ask-empty p {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+.ask-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.ask-chip {
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: rgba(var(--surface-rgb), 0.7);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.84rem;
+  padding: 8px 14px;
+  cursor: pointer;
+  text-align: left;
+}
+.ask-chip:hover {
+  border-color: #dda05f;
+  color: #dda05f;
+}
+.ask-bubble {
+  max-width: min(640px, 92%);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ask-bubble-user {
+  align-self: flex-end;
+  background: var(--accent-panel-solid, #1f3555);
+  color: var(--accent-panel-text, #eef2f9);
+  padding: 10px 14px;
+  border-radius: 16px 16px 4px 16px;
+  white-space: pre-wrap;
+}
+.ask-bubble-ai {
+  align-self: flex-start;
+  padding: 4px 2px;
+  color: var(--color-text);
+}
+.ask-bubble-who {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #dda05f;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.ask-cursor {
+  display: inline-block;
+  width: 0.55ch;
+  height: 1em;
+  margin-left: 2px;
+  background: #dda05f;
+  vertical-align: text-bottom;
+  animation: ask-blink 1s step-end infinite;
+}
+@keyframes ask-blink { 50% { opacity: 0; } }
+.ask-composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border-strong, var(--color-border));
+  background: rgba(var(--surface-rgb), 0.88);
+  box-shadow: 0 8px 28px rgba(10, 16, 28, 0.12);
+}
+.ask-composer-input,
+.ask-composer textarea,
+.ask-composer input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.95rem;
+  resize: none;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 10px 8px;
+  outline: none;
+}
+.ask-composer .btn-primary {
+  background: var(--accent-panel-solid, #1f3555);
+  border-color: var(--accent-panel-solid, #1f3555);
+  color: #eef2f9;
+}
+.ask-composer .btn-primary:hover {
+  background: #16273f;
+  border-color: #16273f;
+}
+.ask-scope-note {
+  margin: 10px 2px 0;
+  font-size: 0.78rem;
+  color: var(--color-text-faint);
+  line-height: 1.45;
+}
+.ask-error-bar {
+  color: var(--color-danger, #b3412e);
+  font-size: 0.88rem;
+  margin: 0 0 8px;
+}
+.ask-msg-actions { display: flex; gap: 10px; margin-top: 6px; }
+.ask-msg-action {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-faint);
+  font-size: 0.78rem;
+  cursor: pointer;
+  padding: 0;
+}
+.ask-msg-action:hover { color: #dda05f; }
+
+@media (max-width: 860px) {
+  .ask-layout {
+    grid-template-columns: 1fr;
+  }
+  .ask-history {
+    position: static;
+    max-height: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .ask-history-list { max-height: 180px; }
+  .ask-main { min-height: 60vh; padding: 14px 14px 20px; }
+  .ask-page-hero { padding: 22px 16px 18px; }
+}
+
+/* Workspace flashcards: full-bleed photo front */
+.ac-flip-front--photo {
+  display: block !important;
+  grid-template-columns: none !important;
+  padding: 0 !important;
+  overflow: hidden;
+  min-height: min(52vh, 420px);
+}
+.ac-flip-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ac-flip-caption {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 1;
+  padding: 18px 18px 16px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  background: linear-gradient(transparent, rgba(8, 10, 16, 0.9) 35%);
+  color: #f4efe4;
+}
+.ac-flip-caption .ac-flashcard-front { color: #f4efe4; }
+.ac-flip-caption .ac-muted { color: rgba(244, 239, 228, 0.72) !important; }
+.ac-flip-front--photo .ac-type--flashcards {
+  background: rgba(31, 53, 85, 0.85);
+  color: #eef2f9;
 }
