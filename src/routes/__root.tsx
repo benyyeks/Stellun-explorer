@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { SpaceField } from "@/components/site/space-field";
 import { AskWidget } from "@/components/site/ask-widget";
 import { ErrorReporter } from "@/components/site/error-reporter";
 import { migrateLegacyStorage } from "@/lib/storage-migrate";
@@ -152,6 +153,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SpaceField />
       <SiteHeader />
       <Outlet />
       <ErrorReporter />
