@@ -42,7 +42,6 @@ const NAV = [
   { to: "/academy/practice", label: "Practice", end: false },
   { to: "/academy/progress", label: "Your progress", end: false },
   { to: "/academy/quiz", label: "Quick quiz", end: false },
-  { to: "/settings", label: "Settings", end: false },
 ] as const;
 
 function AcademyLayout() {
