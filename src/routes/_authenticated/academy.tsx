@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import "@/styles/academy.css";
 import { useAcademyPrefs } from "@/lib/academy-prefs";
 import { useStudyWorkspaces } from "@/lib/study-workspace";
 import { useAuth } from "@/hooks/use-auth";

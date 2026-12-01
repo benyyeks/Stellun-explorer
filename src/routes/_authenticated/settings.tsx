@@ -1,6 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import "@/styles/academy.css";
-import { SpaceField } from "@/components/site/space-field";
 import {
   DataSection,
   DisplaySection,
@@ -30,9 +28,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 function SettingsPage() {
   return (
     <main className="settings-shell page-main">
-      <SpaceField />
-
-      <div className="container settings-inner">
+<div className="container settings-inner">
         <header className="settings-head">
           <h1 className="settings-title">Settings</h1>
           <p className="settings-lead">
