@@ -6853,7 +6853,9 @@ main > section:nth-of-type(even) .section-lead {
 }
 
 /* Dark mode canvas: SpaceField paints the sky; body must not cover it */
-:root[data-theme="dark"] html,
+:root[data-theme="dark"] html {
+  background: #0b0c12;
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) html {
     background: #0b0c12;
@@ -10059,9 +10061,6 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 .ac-theme-tile--dark .ac-theme-preview-glass { background: rgba(26, 30, 42, 0.55); border-color: rgba(255, 255, 255, 0.12); }
 .ac-theme-label { font-weight: 600; }
 .ac-theme-hint { font-size: 0.85rem; opacity: 0.75; }
-
-@media (prefers-reduced-motion: reduce) {
-}
 
 /* Word and PowerPoint: shown as the document. Scrolls inside its own frame on every screen size. */
 .ac-reader > .ac-office { order: 1; }
