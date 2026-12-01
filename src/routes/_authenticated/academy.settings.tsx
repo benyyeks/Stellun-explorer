@@ -263,7 +263,7 @@ export function DisplaySection() {
     <section className="ac-card" aria-labelledby="display-h">
       <h2 id="display-h" className="ac-h2">Display</h2>
       <p className="ac-setting-help" style={{ marginTop: 0 }}>
-        Applies to the Academy. Match device follows your phone or computer.
+        Applies across STELLUN. Match device follows your phone or computer.
       </p>
       <div className="ac-theme-tiles" role="group" aria-label="Appearance">
         {tiles.map((t) => (
