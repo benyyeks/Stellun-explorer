@@ -427,7 +427,7 @@ a.glass-card:hover, button.glass-card:hover, .glass-card.interactive:hover {
 .site-footer {
   border-top: 1px solid var(--color-border);
   padding: 40px 0 28px;
-  margin-top: 60px;
+  margin-top: 0;
 }
 .footer-grid {
   display: grid;
@@ -2610,20 +2610,10 @@ a.side-item { text-decoration: none; color: inherit; }
 .scene-hud-docked .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .scene-hud-docked .chip { width: auto; flex: none; }
 
-/* ---- Palette utilization: alternating bands, tactile controls, type scale ---- */
-main > section:nth-of-type(even):not(.hero) {
-  background: var(--accent-wash);
-  border-top: 1px solid var(--color-border, rgba(0,0,0,0.08));
-  border-bottom: 1px solid var(--color-border, rgba(0,0,0,0.08));
-}
-main > section:nth-of-type(4n):not(.hero) {
-  background: var(--accent-panel-solid);
-  color: var(--accent-panel-text);
-  border-color: var(--accent-panel-border);
-}
-main > section:nth-of-type(4n):not(.hero) :is(h1,h2,h3,h4) { color: var(--accent-panel-text); }
-main > section:nth-of-type(4n):not(.hero) :is(p,.muted,small) { color: var(--accent-panel-text-muted); }
-main > section:nth-of-type(4n):not(.hero) .section-head a { color: #dda05f; }
+/* ---- Section bands disabled sitewide ----
+   Solid accent washes were painting Mars / About / tool pages blue.
+   Banners use explicit .page-hero or .accent-panel only. Cards stay glass.
+   ---- */
 
 .btn, .chip, .section-jump-link {
   transition: transform 150ms cubic-bezier(.2,.8,.2,1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
@@ -2638,13 +2628,6 @@ main p a:not(.btn):hover { text-decoration: underline; }
 h1 { font-size: clamp(2.2rem, 5.5vw, 4rem); letter-spacing: -0.025em; line-height: 1.05; }
 .section-head h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -0.015em; font-weight: 700; }
 .mono, [class*="telemetry"] { font-variant-numeric: tabular-nums; }
-main > section:nth-of-type(4n):not(.hero) :is(.glass, .glass-card, .card) {
-  background: rgba(255,255,255,0.06);
-  border-color: var(--accent-panel-border);
-  color: var(--accent-panel-text);
-  backdrop-filter: none;
-}
-main > section:nth-of-type(4n):not(.hero) :is(.glass, .glass-card, .card) svg { color: #dda05f; }
 .accent-panel :is(.glass, .glass-card) {
   background: rgba(255,255,255,0.06);
   border-color: var(--accent-panel-border);
@@ -2655,29 +2638,61 @@ main > section:nth-of-type(4n):not(.hero) :is(.glass, .glass-card, .card) svg { 
 .accent-panel .glass-card.interactive:hover { background: rgba(255,255,255,0.11); border-color: #dda05f; }
 .accent-panel :is(.explore-icon, .explore-lock) { color: #dda05f; }
 
-/* ---- Sitewide bands: every inner page gets a navy header band and a tinted stats band ---- */
-.page-main > section:first-child:has(> .container > .page-hero:first-child) { padding-top: 0; }
-:is(.page-main, .academy-page, .page-scaffold) .page-hero {
+/* ---- Page hero banner (scoped, no full-page paint) ----
+   IMPORTANT: never use box-shadow: 0 0 0 100vmax here — with clip-path:none
+   it floods the entire viewport in accent-panel blue (About / Mars bug).
+   ---- */
+.page-main > section:first-child:has(> .container > .page-hero:first-child) {
+  padding-top: 0;
+}
+/* Banner only — the .page-hero element itself, never the whole section/page */
+.page-main .page-hero,
+.page-scaffold .page-hero,
+.academy-page .page-hero {
   position: relative;
   background: var(--accent-panel-solid);
   color: var(--accent-panel-text);
-  box-shadow: 0 0 0 100vmax var(--accent-panel-solid);
-  clip-path: inset(0 -100vmax);
-  padding-block: clamp(32px, 6vw, 56px);
+  box-shadow: none;
+  clip-path: none;
+  padding-block: clamp(24px, 4vw, 40px);
+  padding-inline: 0;
   margin-bottom: 28px;
   border-bottom: 1px solid var(--accent-panel-border);
+  border-radius: 0;
 }
-:is(.page-main, .academy-page, .page-scaffold) .page-hero :is(h1, h2, h3) { color: var(--accent-panel-text); }
-:is(.page-main, .academy-page, .page-scaffold) .page-hero :is(p, .tagline, .muted, small) { color: var(--accent-panel-text-muted); }
-:is(.page-main, .academy-page, .page-scaffold) .page-hero :is(.eyebrow, a:not(.btn)) { color: #dda05f; }
-:is(.page-main, .academy-page, .page-scaffold) .page-hero .btn-ghost { color: var(--accent-panel-text); border-color: var(--accent-panel-border); }
-.page-hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.02em; font-weight: 700; }
+.page-main .page-hero :is(h1, h2, h3),
+.page-scaffold .page-hero :is(h1, h2, h3),
+.academy-page .page-hero :is(h1, h2, h3) {
+  color: var(--accent-panel-text);
+}
+.page-main .page-hero :is(p, .tagline, .muted, small),
+.page-scaffold .page-hero :is(p, .tagline, .muted, small),
+.academy-page .page-hero :is(p, .tagline, .muted, small) {
+  color: var(--accent-panel-text-muted);
+}
+.page-main .page-hero :is(.eyebrow, a:not(.btn)),
+.page-scaffold .page-hero :is(.eyebrow, a:not(.btn)),
+.academy-page .page-hero :is(.eyebrow, a:not(.btn)) {
+  color: #dda05f;
+}
+.page-main .page-hero .btn-ghost,
+.page-scaffold .page-hero .btn-ghost,
+.academy-page .page-hero .btn-ghost {
+  color: var(--accent-panel-text);
+  border-color: var(--accent-panel-border);
+}
+.page-hero h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+/* Stats row: no full-bleed wash — cards stay glass over the page */
 .page-main .stat-grid {
-  background: var(--accent-wash);
-  box-shadow: 0 0 0 100vmax var(--accent-wash);
-  clip-path: inset(-1px -100vmax);
-  padding-block: 20px;
-  border-block: 1px solid var(--color-border, rgba(0,0,0,0.08));
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+  padding-block: 12px 8px;
+  border-block: none;
 }
 .stat-value { font-variant-numeric: tabular-nums; font-weight: 700; }
 @media (max-width: 860px) {
@@ -2685,7 +2700,6 @@ main > section:nth-of-type(4n):not(.hero) :is(.glass, .glass-card, .card) svg { 
   .ask-history { position: static; min-width: 0; }
 }
 html, body { overflow-x: clip; }
-:is(.page-main, .academy-page, .page-scaffold) .page-hero { clip-path: none; }
 .container.page-scaffold { padding-left: 20px; padding-right: 20px; }
 .academy-page { padding-top: 68px; }
 
@@ -4047,6 +4061,18 @@ html, body { overflow-x: clip; }
 .sky-obs-hour-temp {
   font-size: 0.7rem;
   font-weight: 600;
+}
+
+
+/* Mars: only the hero banner is solid accent; body sections stay glass over sky */
+.mars-page > section:not(.page-hero) {
+  background: transparent !important;
+  color: inherit;
+}
+.mars-page .stat-grid {
+  background: transparent !important;
+  box-shadow: none !important;
+  clip-path: none !important;
 }
 
 /* Mars page */
@@ -6826,6 +6852,26 @@ main > section:nth-of-type(even) .section-lead {
   height: 100%;
 }
 
+/* Dark mode canvas: SpaceField paints the sky; body must not cover it */
+:root[data-theme="dark"] html,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) html {
+    background: #0b0c12;
+  }
+}
+:root[data-theme="dark"] body {
+  background: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body {
+    background: transparent;
+  }
+}
+:root[data-theme="light"] body {
+  background: var(--color-bg);
+}
+
+
 :root[data-theme="light"] .space-field {
   display: none !important;
 }
@@ -7114,6 +7160,7 @@ main > section:nth-of-type(even) .section-lead {
 .ac-main {
   min-width: 0;
   padding: 16px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  background: transparent;
 }
 
 .ac-side-brand {
@@ -7222,6 +7269,7 @@ main > section:nth-of-type(even) .section-lead {
     grid-template-columns: var(--ac-side-w) minmax(0, 1fr);
     align-items: stretch;
     min-height: calc(100dvh - var(--header-h, 68px));
+    margin-bottom: 0;
   }
 
   .ac-side {
@@ -7231,8 +7279,11 @@ main > section:nth-of-type(even) .section-lead {
     gap: 18px;
     position: sticky;
     top: var(--header-h, 68px);
-    height: calc(100dvh - var(--header-h, 68px));
-    max-height: calc(100dvh - var(--header-h, 68px));
+    /* Fill the shell column down to the footer (shell bottom = footer top) */
+    align-self: stretch;
+    min-height: calc(100dvh - var(--header-h, 68px));
+    height: auto;
+    max-height: none;
     padding: 24px 14px;
     background: var(--ac-surface);
     border-right: 1px solid var(--ac-border);
@@ -10214,3 +10265,19 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 .ac-office-hls li { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
 .ac-office-remove { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.8rem; white-space: nowrap; }
 
+
+/* Guard: page sections never inherit solid accent fills */
+.page-main > section {
+  background: transparent;
+}
+.page-main > section.page-hero {
+  background: transparent;
+}
+/* When section IS the hero (Mars), paint the section as the banner */
+.page-main > section.page-hero {
+  background: var(--accent-panel-solid);
+  color: var(--accent-panel-text);
+  border-bottom: 1px solid var(--accent-panel-border);
+  padding-block: clamp(24px, 4vw, 40px);
+  margin-bottom: 28px;
+}
