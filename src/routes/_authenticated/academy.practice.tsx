@@ -765,7 +765,7 @@ function PicturePuzzle() {
       </div>
       <p className="pr-score">
         <span>{picture.label}</span>
-        <span>{solved ? "Solved" : "Drag a tile in line with the space"}</span>
+        <span>{solved ? "Solved" : "Numbers mark each piece — match them to the reference"}</span>
       </p>
       <img className="pr-ref" src={picture.src} alt={`Target picture: ${picture.label}`} loading="lazy" />
       <div className="pr-board" role="grid" aria-label="Sliding puzzle" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, touchAction: "none" }}>
@@ -773,6 +773,9 @@ function PicturePuzzle() {
           if (v === 0) return <div key="blank" className="pr-tile pr-tile--blank" aria-hidden="true" />;
           const r = Math.floor((v - 1) / n);
           const c = (v - 1) % n;
+          // Correct home index for this tile value (1-based tile at index v-1).
+          const home = v - 1;
+          const inPlace = i === home;
           const movable = i !== blank && (Math.floor(i / n) === Math.floor(blank / n) || i % n === blank % n);
           const isDragged = drag?.from === i;
           const style: CSSProperties = {
@@ -789,19 +792,27 @@ function PicturePuzzle() {
             <div
               key={v}
               role="gridcell"
-              aria-label={`Tile ${v}${movable ? ", can be moved" : ""}`}
-              className={`pr-tile${solved ? " pr-tile--solved" : ""}`}
+              aria-label={`Tile ${v}${inPlace ? ", in place" : ", not in place"}${movable ? ", can be moved" : ""}`}
+              className={
+                "pr-tile" +
+                (solved ? " pr-tile--solved" : "") +
+                (!solved && inPlace ? " pr-tile--home" : "") +
+                (!solved && !inPlace ? " pr-tile--away" : "")
+              }
               style={style}
               onPointerDown={(e) => onDown(e, i)}
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onUp}
-            />
+            >
+              {/* Numbers stay visible so uniform space backgrounds do not fool the eye */}
+              {!solved ? <span className="pr-tile-num" aria-hidden="true">{v}</span> : null}
+            </div>
           );
         })}
       </div>
       <p className="pr-caption">
-        {solved ? "Solved. Try a harder level, or another picture." : "Drag a tile toward the empty space. Tiles between them slide along."}
+        {solved ? "Solved. Try a harder level, or another picture." : "Each tile has a number. Space and sky look the same — use the numbers and the small reference image, not only the colours."}
       </p>
       {note ? <p className="ac-small ac-muted">{note}</p> : null}
       <div className="pr-actions">

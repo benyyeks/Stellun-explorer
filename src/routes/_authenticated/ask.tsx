@@ -307,18 +307,19 @@ function AskPage() {
     messages.some((m) => m.role === "assistant" && m.content.includes("1"));
 
   return (
-    <main className="container page-scaffold">
-      <section className="page-hero">
-        <h1>Stellun AI</h1>
-        <p className="tagline">
-          A study assistant for space and astronomy, grounded in live STELLUN
-          data. It answers space questions only, and labels estimates rather
-          than inventing figures.
-        </p>
-      </section>
+    <main className="ask-page">
+      <header className="ask-page-hero">
+        <div className="ask-page-hero-inner">
+          <p className="ask-page-kicker">Stellun AI</p>
+          <h1>Ask anything about space</h1>
+          <p className="ask-page-lead">
+            Grounded in live STELLUN data. Space and space-studies only — estimates are labelled, not invented.
+          </p>
+        </div>
+      </header>
 
       <div className="ask-layout">
-        <aside className="glass glass-card ask-history" aria-label="Saved chats">
+        <aside className="ask-history" aria-label="Saved chats">
           <div className="ask-history-head">
             <h2>Saved chats</h2>
             <button type="button" className="btn btn-ghost" onClick={startNewChat}>
@@ -434,8 +435,8 @@ function AskPage() {
           )}
         </aside>
 
-        <div className="ask-main">
-          <div className="ask-modes" role="tablist" aria-label="Assistant mode">
+        <div className="ask-main" role="region" aria-label="Conversation">
+          <div className="ask-mode-bar" role="tablist" aria-label="Assistant mode">
             {(Object.keys(MODE_LABELS) as Mode[]).map((m) => (
               <button
                 key={m}
@@ -454,7 +455,7 @@ function AskPage() {
           </div>
 
           {mode === "quiz" && (
-            <div className="ask-controls glass">
+            <div className="ask-controls">
               <label>
                 Topic
                 <select value={quizTopic} onChange={(e) => setQuizTopic(e.target.value)}>
@@ -482,7 +483,7 @@ function AskPage() {
           )}
 
           {mode === "explain" && (
-            <div className="ask-controls glass">
+            <div className="ask-controls">
               <label>
                 Level
                 <select value={level} onChange={(e) => setLevel(e.target.value)}>
@@ -497,13 +498,13 @@ function AskPage() {
           )}
 
           <section
-            className="chat-thread glass"
+            className="ask-thread"
             ref={threadRef}
             onScroll={onThreadScroll}
             aria-live="polite"
           >
             {messages.length === 0 ? (
-              <div className="chat-empty">
+              <div className="ask-empty">
                 <p>
                   {mode === "quiz"
                     ? "Pick a topic and difficulty, then generate a practice set."
@@ -514,12 +515,12 @@ function AskPage() {
                         : "Ask anything about space, missions, satellites, or space weather."}
                 </p>
                 {SUGGESTIONS[mode].length > 0 && (
-                  <div className="chat-suggestions">
+                  <div className="ask-suggestions">
                     {SUGGESTIONS[mode].map((s) => (
                       <button
                         key={s}
                         type="button"
-                        className="chat-chip"
+                        className="ask-chip"
                         onClick={() => void send(explainPrompt(s))}
                       >
                         {s}
@@ -534,8 +535,8 @@ function AskPage() {
                 const isLastUser =
                   m.role === "user" && !messages.slice(i + 1).some((x) => x.role === "user");
                 return (
-                  <div key={i} className={m.role === "user" ? "msg msg-user" : "msg msg-ai"}>
-                    {m.role === "assistant" && <span className="msg-who">STELLUN</span>}
+                  <div key={i} className={m.role === "user" ? "ask-bubble ask-bubble-user" : "ask-bubble ask-bubble-ai"}>
+                    {m.role === "assistant" && <span className="ask-bubble-who">STELLUN</span>}
                     {m.role === "assistant" ? (
                       m.content ? (
                         <AnswerText text={m.content} />
@@ -546,7 +547,7 @@ function AskPage() {
                       <p>{m.content}</p>
                     )}
                     {streaming && isLast && m.role === "assistant" && (
-                      <span className="msg-cursor" aria-hidden="true" />
+                      <span className="ask-cursor" aria-hidden="true" />
                     )}
                     {!streaming && isLastUser && (
                       <div className="ask-msg-actions">
@@ -570,15 +571,15 @@ function AskPage() {
               })
             )}
             {quizReady && lastMessage?.role === "assistant" && (
-              <div className="chat-suggestions">
+              <div className="ask-suggestions">
                 <button
                   type="button"
-                  className="chat-chip"
+                  className="ask-chip"
                   onClick={() => void send("Show the answers, each with a brief explanation.")}
                 >
                   Show answers with explanations
                 </button>
-                <button type="button" className="chat-chip" onClick={startQuiz}>
+                <button type="button" className="ask-chip" onClick={startQuiz}>
                   New set of questions
                 </button>
               </div>
@@ -597,7 +598,7 @@ function AskPage() {
           )}
 
           <form
-            className="chat-composer"
+            className="ask-composer"
             onSubmit={(e) => {
               e.preventDefault();
               void send(mode === "explain" ? explainPrompt(input) : input);
