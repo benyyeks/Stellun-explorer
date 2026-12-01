@@ -315,9 +315,10 @@ a.glass-card:hover, button.glass-card:hover, .glass-card.interactive:hover {
   height: 68px;
   display: flex;
   align-items: center;
-  background: rgba(var(--surface-rgb), 0.72);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  /* Slightly denser glass so page text does not show through while scrolling */
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
   border-bottom: 1px solid var(--color-border);
 }
 .site-header .container { display: flex; align-items: center; justify-content: space-between; }
@@ -2684,7 +2685,7 @@ main > section:nth-of-type(4n):not(.hero) :is(.glass, .glass-card, .card) svg { 
   .ask-history { position: static; min-width: 0; }
 }
 html, body { overflow-x: clip; }
-:is(.page-main, .academy-page, .page-scaffold) .page-hero { clip-path: inset(-240px -100vmax 0 -100vmax); }
+:is(.page-main, .academy-page, .page-scaffold) .page-hero { clip-path: none; }
 .container.page-scaffold { padding-left: 20px; padding-right: 20px; }
 .academy-page { padding-top: 68px; }
 
@@ -7005,11 +7006,22 @@ main > section:nth-of-type(even) .section-lead {
   --ac-serif: Lora, Georgia, "Times New Roman", serif;
 
   color: var(--ac-text);
-  background: var(--ac-canvas);
-  min-height: 100%;
+  /* Dark: transparent so the site SpaceField shows through.
+     Light: solid canvas (set below). */
+  background: transparent;
+  min-height: calc(100dvh - var(--header-h, 68px));
   width: 100%;
   font-size: 15px;
   line-height: 1.5;
+}
+:root[data-theme="light"] .ac-shell,
+.ac-shell[data-academy-theme="light"] {
+  background: var(--ac-canvas);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .ac-shell:not([data-academy-theme="dark"]) {
+    background: var(--ac-canvas);
+  }
 }
 
 :root[data-theme="light"],
@@ -7208,7 +7220,8 @@ main > section:nth-of-type(even) .section-lead {
   .ac-shell {
     display: grid;
     grid-template-columns: var(--ac-side-w) minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
+    min-height: calc(100dvh - var(--header-h, 68px));
   }
 
   .ac-side {
@@ -7217,9 +7230,9 @@ main > section:nth-of-type(even) .section-lead {
     align-items: stretch;
     gap: 18px;
     position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100dvh;
+    top: var(--header-h, 68px);
+    height: calc(100dvh - var(--header-h, 68px));
+    max-height: calc(100dvh - var(--header-h, 68px));
     padding: 24px 14px;
     background: var(--ac-surface);
     border-right: 1px solid var(--ac-border);
@@ -10005,28 +10018,11 @@ html:has(.ac-shell[data-academy-theme="dark"]) { background-color: #16140f; }
 .ac-office-host { overflow: auto; max-width: 100%; -webkit-overflow-scrolling: touch; border-radius: 12px; }
 .ac-office-host .docx-wrapper { background: transparent; padding: 12px 0; }
 
-/* Artwork in Stellun's colours (images, not SVG). Slow, and still when the phone asks for less motion. */
-
-.ac-page--dash { position: relative; isolation: isolate; }
-.ac-page--dash::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: url("/dashboard-aurora.png") center / cover no-repeat;
-  opacity: 0.42;
-  animation: ac-breathe 16s ease-in-out infinite alternate;
-}
-.ac-shell[data-academy-theme="light"] .ac-page--dash::before { display: none; }
-:root[data-theme="light"] .ac-page--dash::before { display: none; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .ac-page--dash::before { display: none; } }
-@keyframes ac-breathe {
-  from { opacity: 0.34; transform: scale(1); }
-  to { opacity: 0.5; transform: scale(1.04); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ac-page--dash::before { animation: none; }
+/* Dashboard: no full-page test image — site-wide SpaceField handles dark sky. */
+.ac-page--dash {
+  position: relative;
+  isolation: auto;
+  background: transparent;
 }
 
 /* Settings page sections (anchor links) */
