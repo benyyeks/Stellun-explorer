@@ -192,11 +192,10 @@ function FlashcardsPage({ workspaceId }: { workspaceId: string }) {
             className={`ac-flip ac-flip--${card.kind}${flipped ? " is-flipped" : ""}`}
             aria-live="polite"
           >
-            <div className="ac-flip-face ac-flip-front">
-              <div className="ac-flip-art">
-                <img src={artSrc(card.art)} alt="" />
-              </div>
-              <div className="ac-flip-body">
+            {/* Front: full-bleed picture; caption carries the prompt */}
+            <div className="ac-flip-face ac-flip-front ac-flip-front--photo">
+              <img className="ac-flip-photo" src={artSrc(card.art)} alt="" />
+              <div className="ac-flip-caption">
                 <div className="ac-flashcard-meta">
                   <span className="ac-type ac-type--flashcards">{KIND_LABEL[card.kind]}</span>
                   <span className="ac-small ac-muted">{card.topic} · {index + 1} of {queue.length}</span>
@@ -208,6 +207,7 @@ function FlashcardsPage({ workspaceId }: { workspaceId: string }) {
               </div>
             </div>
 
+            {/* Back: writing only */}
             <div className="ac-flip-face ac-flip-back" aria-hidden={!flipped}>
               <div className="ac-flashcard-meta">
                 <span className="ac-type ac-type--flashcards">Answer</span>
