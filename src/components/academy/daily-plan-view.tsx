@@ -8,6 +8,7 @@ import { recordTermResult } from "@/lib/academy-progress";
 import { dayKey, readJSON, shuffle, writeJSON } from "@/lib/daily";
 import { homeworkDueSoon, mixFor, type PlanType } from "@/lib/plan/rhythm";
 import type { DailyPlan, FlashcardItem, HomeworkItem, NewTermItem, PairItem } from "@/lib/plan/types";
+import { artSrc, matchArt } from "@/lib/academy-art";
 
 /**
  * Today's plan on the Today tab. The plan is created the first time a learner opens it,
@@ -235,6 +236,9 @@ function FlashcardSection({ cards }: { cards: FlashcardItem[] }) {
   const [got, setGot] = useState(0);
   const [done, setDone] = useState(false);
   const c = cards[i];
+  const imgSrc = c
+    ? artSrc(matchArt(`${c.front} ${c.back} ${c.detail} ${c.term}`))
+    : artSrc("earth");
 
   const mark = (ok: boolean) => {
     if (!c) return;
@@ -253,19 +257,29 @@ function FlashcardSection({ cards }: { cards: FlashcardItem[] }) {
       ) : c ? (
         <>
           <p className="ac-small ac-muted">Card {i + 1} of {cards.length} · {TRACK_NAME[c.track] ?? c.track}</p>
-          <p style={{ fontWeight: 600 }}>{c.front}</p>
-          {show ? (
-            <>
-              <p>{c.back}</p>
-              <p className="ac-small ac-muted">{c.detail}</p>
-              <div className="pr-actions">
-                <button type="button" className="btn btn-primary" onClick={() => mark(true)}>Got it</button>
-                <button type="button" className="btn" onClick={() => mark(false)}>Review again</button>
+          <div className={"ac-fc-stage" + (show ? " is-flipped" : "")}>
+            {/* Front: full-bleed picture; title as caption bar */}
+            <div className="ac-fc-face ac-fc-front" aria-hidden={show}>
+              <img src={imgSrc} alt="" className="ac-fc-photo" loading="lazy" />
+              <div className="ac-fc-caption">
+                <span className="ac-fc-kicker">{TRACK_NAME[c.track] ?? c.track}</span>
+                <p className="ac-fc-term">{c.front}</p>
               </div>
-            </>
+            </div>
+            {/* Back: text only */}
+            <div className="ac-fc-face ac-fc-back" aria-hidden={!show}>
+              <p className="ac-fc-answer">{c.back}</p>
+              {c.detail ? <p className="ac-fc-detail">{c.detail}</p> : null}
+            </div>
+          </div>
+          {show ? (
+            <div className="pr-actions">
+              <button type="button" className="btn btn-primary" onClick={() => mark(true)}>Got it</button>
+              <button type="button" className="btn" onClick={() => mark(false)}>Review again</button>
+            </div>
           ) : (
             <div className="pr-actions">
-              <button type="button" className="btn btn-primary" onClick={() => setShow(true)}>Show answer</button>
+              <button type="button" className="btn btn-primary" onClick={() => setShow(true)}>Flip for answer</button>
             </div>
           )}
         </>
