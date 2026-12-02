@@ -97,6 +97,28 @@ export const MISSION_BRIEF: readonly string[] = [
   "Space weather: NOAA SWPC leads public Kp, solar wind and GOES X-ray products; ESA and NASA contribute solar and heliophysics assets. STELLUN displays these live.",
   "Orbital catalogue: CelesTrak and related public element sets power the STELLUN Orbit Tracker.",
   "Planetary defence: DART demonstrated kinetic deflection in 2022; Hera provides the European characterisation of Dimorphos.",
+
+  // -------------------- Aviation foundations (study, not operational advice) --------------------
+  "Aviation learning note: STELLUN answers conceptual aviation questions for study. It is not a substitute for flight manuals, type ratings, or operational procedures.",
+  "Lift and drag: lift is the aerodynamic force perpendicular to the relative wind; drag is parallel and opposing motion. Angle of attack, airspeed, and wing shape set the balance for steady flight.",
+  "Four forces in steady level flight: lift equals weight and thrust equals drag when the aircraft is not accelerating.",
+  "Primary flight instruments (basic six idea): airspeed, attitude, altitude, turn coordinator/turn rate, heading, and vertical speed. Modern glass cockpits combine these on PFDs.",
+  "VFR vs IFR (concept): visual flight rules rely on seeing the outside world and cloud/visibility minima; instrument flight rules allow flight by reference to instruments under air traffic control clearances.",
+  "Air traffic control (high level): separates traffic, issues clearances, and sequences arrivals and departures. STELLUN explains the idea; real operations follow national AIP and controller instructions.",
+  "Jet engines (concept): air is compressed, fuel is burned, and expanding gas drives a turbine and produces thrust. Bypass ratio distinguishes turbofan airliners from pure turbojets.",
+  "Propellers and general aviation: many trainers use piston engines and fixed or constant-speed propellers; performance depends on density altitude, weight, and configuration.",
+  "Density altitude: pressure altitude corrected for non-standard temperature; high density altitude reduces performance (longer takeoff, reduced climb).",
+
+  // -------------------- STEM foundations that support the four tracks --------------------
+  "Units: always state units. SI base units learners meet often include metre, kilogram, second, ampere, kelvin, and derived units such as newton, joule, watt, and pascal.",
+  "Newton laws (study form): (1) constant velocity unless a net force acts; (2) net force equals mass times acceleration; (3) forces between two bodies are equal and opposite.",
+  "Energy: kinetic energy scales with mass and the square of speed; gravitational potential energy near Earth scales with mass, g, and height. Work is force along a displacement.",
+  "Vectors: quantities with magnitude and direction (velocity, force, acceleration). In orbits and flight, resolving vectors into components is routine.",
+  "Circular motion: centripetal acceleration is v squared over r toward the centre. Orbital motion balances gravitational acceleration with the required centripetal acceleration for the path.",
+  "Ideal gas and atmosphere (study level): pressure, volume, and temperature are linked; atmospheric density falls with altitude, which matters for both aircraft performance and low Earth orbit drag.",
+  "Waves and EM spectrum: light, radio, and X-rays are electromagnetic waves at different wavelengths; astronomy and spacecraft communications rely on that continuum.",
+  "Trigonometry in practice: sine, cosine, and tangent relate angles to side ratios; used in navigation, pointing, and simple orbit geometry problems.",
+
 ];
 
 export function knowledgeBlock(): string {
