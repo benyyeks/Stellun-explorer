@@ -6736,7 +6736,7 @@ main > section:nth-of-type(even) .section-lead {
 .space-field {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
 }
@@ -10955,3 +10955,48 @@ main.ask-page .ask-msg-actions .ask-msg-action {
     padding: 12px 14px 16px;
   }
 }
+
+/* Fit the page to the visible screen: no page scroll; the saved chats and the thread scroll inside it.
+   The hero is kept short, the site footer is hidden on this page, and the site sky is behind the content. */
+main.ask-page {
+  box-sizing: border-box;
+  height: 100dvh;
+  min-height: 0;
+  padding-top: var(--header-h, 68px);
+  overflow: hidden;
+}
+main.ask-page .ask-page-hero {
+  flex: 0 0 auto;
+  padding: 16px 20px 14px;
+}
+main.ask-page .ask-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  align-items: stretch;
+}
+main.ask-page .ask-history {
+  position: static;
+  height: auto;
+  min-height: 0;
+  align-self: stretch;
+}
+main.ask-page .ask-main {
+  height: auto;
+  min-height: 0;
+}
+main.ask-page .ask-thread {
+  min-height: 0;
+}
+html:has(main.ask-page) .site-footer {
+  display: none;
+}
+@media (max-width: 720px) {
+  main.ask-page .ask-page-lead {
+    display: none;
+  }
+  main.ask-page .ask-layout {
+    grid-template-columns: minmax(150px, 32%) minmax(0, 1fr);
+  }
+}
+
