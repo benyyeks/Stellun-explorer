@@ -1,6 +1,6 @@
 /**
  * Virtual 2D Flow & Wind Tunnel — shared types.
- * Catalog rows, manual/import drafts, and (later) solver I/O all share these shapes.
+ * Catalog rows, manual/import drafts, and solver I/O all share these shapes.
  */
 
 export type FlowKind = "airfoil" | "cylinder" | "ellipse" | "bluff" | "custom";
@@ -15,9 +15,7 @@ export type FlowProfile = {
   kind: FlowKind;
   family?: string | null;
   description?: string | null;
-  /** Parametric definition (e.g. NACA code, axis ratio). */
   params: Record<string, number | string>;
-  /** Optional discrete polyline; airfoils are chord-normalized to x ∈ [0, 1]. */
   points?: Point2[] | null;
   defaultChordM: number;
   tags: string[];
@@ -25,15 +23,10 @@ export type FlowProfile = {
 };
 
 export type TunnelConditions = {
-  /** Angle of attack in degrees (positive = nose up). */
   alphaDeg: number;
-  /** Freestream speed U∞ in m/s (display / Reynolds only until viscous model is on). */
   freestreamMs: number;
-  /** Reference chord or diameter scale in metres. */
   chordM: number;
-  /** Air density kg/m³. */
   density: number;
-  /** Kinematic viscosity m²/s (default ~sea-level air). */
   nu: number;
 };
 
@@ -48,4 +41,39 @@ export const DEFAULT_CONDITIONS: TunnelConditions = {
   chordM: 1,
   density: 1.225,
   nu: 1.5e-5,
+};
+
+export type PanelSolution = {
+  cl: number;
+  cm: number;
+  cdEstimate: number;
+  cp: number[];
+  /** Panel midpoints in body frame (unrotated chord frame). */
+  midpoints: Point2[];
+  /** Surface speed ratio V/U∞ at each panel. */
+  speedRatio: number[];
+  separated: boolean;
+  assumptions: string[];
+};
+
+export type FlowField = {
+  nx: number;
+  ny: number;
+  xmin: number;
+  xmax: number;
+  ymin: number;
+  ymax: number;
+  /** Row-major u, v (nx * ny). */
+  u: Float32Array;
+  v: Float32Array;
+};
+
+export type SolverOutput = {
+  profileId: string;
+  conditions: TunnelConditions;
+  panel: PanelSolution;
+  field: FlowField;
+  /** Closed polyline used for the solve (rotated to α). */
+  surface: Point2[];
+  elapsedMs: number;
 };
