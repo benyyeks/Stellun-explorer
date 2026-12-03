@@ -109,7 +109,7 @@ export async function loadFlowProfiles(): Promise<{
   error?: string;
 }> {
   try {
-    const { data, error } = await supabase
+    const query = supabase
       .from("flow_profiles")
       .select(
         "id, slug, name, kind, family, description, params, points, default_chord_m, tags",
@@ -117,6 +117,19 @@ export async function loadFlowProfiles(): Promise<{
       .eq("is_published", true)
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true });
+
+    // Never leave the library on "Loading": after 8 seconds, show the built-in shapes instead.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Catalog request timed out")), 8000);
+    });
+    let result;
+    try {
+      result = await Promise.race([query, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+    const { data, error } = result;
 
     if (error) {
       return {

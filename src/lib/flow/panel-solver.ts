@@ -57,6 +57,34 @@ function buildPanels(ptsIn: Point2[]): Panel[] {
   return panels;
 }
 
+/** Above this many points the outline is resampled: each solve costs about n^3, so long outlines freeze the page. */
+const MAX_PANELS = 180;
+
+/** Resamples an outline longer than MAX_PANELS, spaced evenly by arc length. Shorter outlines are returned unchanged. */
+function limitPanels(points: Point2[]): Point2[] {
+  const loop = openPoly(points);
+  if (loop.length <= MAX_PANELS) return points;
+  const cum: number[] = [0];
+  for (let i = 0; i < loop.length; i++) {
+    const a = loop[i]!;
+    const b = loop[(i + 1) % loop.length]!;
+    cum.push(cum[i]! + Math.hypot(b.x - a.x, b.y - a.y));
+  }
+  const total = cum[loop.length]!;
+  const out: Point2[] = [];
+  let j = 0;
+  for (let k = 0; k < MAX_PANELS; k++) {
+    const s = (total * k) / MAX_PANELS;
+    while (j < loop.length - 1 && cum[j + 1]! < s) j++;
+    const a = loop[j]!;
+    const b = loop[(j + 1) % loop.length]!;
+    const span = cum[j + 1]! - cum[j]!;
+    const t = span > 0 ? (s - cum[j]!) / span : 0;
+    out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  }
+  return out;
+}
+
 function vortexInfluence(px: number, py: number, p: Panel): { u: number; v: number } {
   const dx = px - p.x1;
   const dy = py - p.y1;
@@ -217,7 +245,7 @@ function solveGamma(panels: Panel[], useKutta: boolean): number[] {
 export function solveFlow(profile: FlowProfile, conditions: TunnelConditions): SolverOutput {
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
 
-  let pts = profilePolyline(profile);
+  let pts = limitPanels(profilePolyline(profile));
   const pivot = profile.kind === "airfoil" ? { x: 0.25, y: 0 } : undefined;
   pts = rotatePolyline(pts, conditions.alphaDeg, pivot);
   const surface = openPoly(pts);
