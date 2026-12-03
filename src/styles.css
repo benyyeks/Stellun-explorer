@@ -11002,7 +11002,7 @@ html:has(main.ask-page) .site-footer {
 
 /* ==========================================================================
    FLOW / WIND TUNNEL  (.flow-*)
-   Virtual 2D test section — geometry lab (solver/smoke in later steps)
+   Virtual 2D test section — panel field, BL drag, charts, import, compare
    ========================================================================== */
 .flow-page {
   padding-top: var(--header-h, 68px);
@@ -11014,9 +11014,7 @@ html:has(main.ask-page) .site-footer {
   margin: 0 auto;
   padding: 0 16px;
 }
-.flow-hero {
-  padding: 28px 0 18px;
-}
+.flow-hero { padding: 28px 0 18px; }
 .flow-kicker {
   margin: 0 0 6px;
   font-size: 0.72rem;
@@ -11074,20 +11072,9 @@ html:has(main.ask-page) .site-footer {
   gap: 8px;
   margin-bottom: 10px;
 }
-.flow-panel-head h2 {
-  margin: 0;
-  font-size: 0.95rem;
-}
-.flow-meta {
-  font-size: 0.72rem;
-  color: var(--color-text-faint);
-}
-.flow-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-}
+.flow-panel-head h2 { margin: 0; font-size: 0.95rem; }
+.flow-meta { font-size: 0.72rem; color: var(--color-text-faint); }
+.flow-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .flow-filters button {
   border-radius: 999px;
   border: 1px solid var(--color-border);
@@ -11110,34 +11097,36 @@ html:has(main.ask-page) .site-footer {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 320px;
+  max-height: 280px;
   overflow-y: auto;
 }
 .flow-library-item {
-  width: 100%;
-  text-align: left;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
   border-radius: 12px;
   border: 1px solid transparent;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  padding: 10px;
-  cursor: pointer;
-  display: grid;
-  gap: 2px;
-}
-.flow-library-item:hover {
-  border-color: var(--color-border);
-  background: rgba(var(--surface-rgb), 0.9);
+  padding: 4px;
 }
 .flow-library-item.is-selected {
   border-color: color-mix(in srgb, var(--accent-panel-solid, #1f3555) 55%, transparent);
   background: color-mix(in srgb, var(--accent-panel-solid, #1f3555) 14%, transparent);
 }
-.flow-library-name {
-  font-weight: 600;
-  font-size: 0.9rem;
+.flow-library-item.is-compare {
+  border-color: color-mix(in srgb, #fbbf24 50%, transparent);
 }
+.flow-library-main {
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 8px;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+.flow-library-name { font-weight: 600; font-size: 0.9rem; }
 .flow-library-kind {
   font-size: 0.72rem;
   text-transform: uppercase;
@@ -11149,17 +11138,27 @@ html:has(main.ask-page) .site-footer {
   color: var(--color-text-muted);
   line-height: 1.4;
 }
-.flow-fields {
-  display: grid;
-  gap: 10px;
+.flow-compare-btn {
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 6px 8px;
+  cursor: pointer;
+  align-self: center;
 }
+.flow-fields { display: grid; gap: 10px; }
 .flow-field {
   display: grid;
   gap: 4px;
   font-size: 0.82rem;
   color: var(--color-text-muted);
 }
-.flow-field input {
+.flow-field input[type="number"],
+.flow-field input[type="text"] {
   border-radius: 10px;
   border: 1px solid var(--color-border);
   background: rgba(var(--surface-rgb), 0.9);
@@ -11167,18 +11166,37 @@ html:has(main.ask-page) .site-footer {
   font: inherit;
   padding: 8px 10px;
 }
-.flow-note,
-.flow-empty {
+.flow-field input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+.flow-note, .flow-empty {
   margin: 10px 0 0;
   font-size: 0.8rem;
   color: var(--color-text-faint);
   line-height: 1.45;
 }
-.flow-main {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
+.flow-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
 }
+.flow-import-btn {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--accent-panel-solid, #1f3555);
+  color: #eef2f9;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.flow-main { display: grid; gap: 12px; min-width: 0; }
 .flow-stage {
   position: relative;
   width: 100%;
@@ -11186,19 +11204,34 @@ html:has(main.ask-page) .site-footer {
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  background: #0b0c12;
+  background: #080f21;
 }
-.flow-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+.flow-canvas { display: block; width: 100%; height: 100%; }
+.flow-telemetry { padding: 14px 16px; }
+.flow-telemetry-title { margin: 0; font-size: 0.95rem; }
+.flow-telemetry-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
 }
-.flow-telemetry {
-  padding: 14px 16px;
+.flow-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
 }
-.flow-telemetry-title {
-  margin: 0 0 10px;
-  font-size: 0.95rem;
+.flow-badge-ok {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.3);
+}
+.flow-badge-warn {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.35);
 }
 .flow-readout {
   margin: 0;
@@ -11217,24 +11250,34 @@ html:has(main.ask-page) .site-footer {
   margin: 2px 0 0;
   font-size: 0.95rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-.flow-muted {
+.flow-readout-kpi dd { font-size: 1.15rem; }
+.flow-kpi-sky { color: #38bdf8 !important; }
+.flow-kpi-amber { color: #fbbf24 !important; }
+.flow-kpi-emerald { color: #34d399 !important; }
+.flow-cd-method {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
   color: var(--color-text-faint);
-  font-weight: 500 !important;
 }
-
-@media (max-width: 860px) {
-  .flow-layout {
-    grid-template-columns: 1fr;
-  }
-  .flow-library-list {
-    max-height: 220px;
-  }
-  .flow-stage {
-    min-height: 280px;
-  }
+.flow-charts {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
 }
-
+.flow-chart-wrap {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+.flow-chart-label {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-faint);
+}
+.flow-chart { display: block; width: 100%; max-width: 400px; }
 .flow-assumptions {
   margin: 12px 0 0;
   padding: 0 0 0 16px;
@@ -11243,3 +11286,9 @@ html:has(main.ask-page) .site-footer {
   line-height: 1.45;
 }
 .flow-assumptions li { margin-bottom: 4px; }
+
+@media (max-width: 860px) {
+  .flow-layout { grid-template-columns: 1fr; }
+  .flow-library-list { max-height: 220px; }
+  .flow-stage { min-height: 280px; }
+}
