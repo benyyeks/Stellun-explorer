@@ -14,6 +14,18 @@ import { EditorPanel } from "./editor-panel";
 import { ImportPanel } from "./import-panel";
 import { TunnelCanvas } from "./tunnel-canvas";
 
+type Sweep = { a: number; cl: number; cd: number };
+
+/** Lift and drag across angle of attack, every 2 degrees (13 solves). */
+function runSweep(profile: FlowProfile, base: TunnelConditions): Sweep[] {
+  const pts: Sweep[] = [];
+  for (let a = -8; a <= 16; a += 2) {
+    const o = solveFlow(profile, { ...base, alphaDeg: a });
+    pts.push({ a, cl: o.panel.cl, cd: o.panel.cdEstimate });
+  }
+  return pts;
+}
+
 export function FlowWorkspace() {
   const [profiles, setProfiles] = useState<FlowProfile[]>([]);
   const [catalogSource, setCatalogSource] = useState<"catalog" | "local">("local");
@@ -76,24 +88,26 @@ export function FlowWorkspace() {
 
   const re = useMemo(() => reynolds(conditions), [conditions]);
 
-  const sweepA = useMemo(() => {
-    if (!selected) return [] as { a: number; cl: number; cd: number }[];
-    const pts: { a: number; cl: number; cd: number }[] = [];
-    for (let a = -8; a <= 16; a += 1) {
-      const o = solveFlow(selected, { ...conditions, alphaDeg: a });
-      pts.push({ a, cl: o.panel.cl, cd: o.panel.cdEstimate });
+  const [sweepA, setSweepA] = useState<Sweep[]>([]);
+  const [sweepB, setSweepB] = useState<Sweep[]>([]);
+
+  // The sweeps solve the panel model many times. They run after the page has painted, so the controls stay responsive.
+  useEffect(() => {
+    if (!selected) {
+      setSweepA([]);
+      return;
     }
-    return pts;
+    const id = window.setTimeout(() => setSweepA(runSweep(selected, conditions)), 0);
+    return () => window.clearTimeout(id);
   }, [selected, conditions.chordM, conditions.freestreamMs, conditions.nu]);
 
-  const sweepB = useMemo(() => {
-    if (!compare) return [] as { a: number; cl: number; cd: number }[];
-    const pts: { a: number; cl: number; cd: number }[] = [];
-    for (let a = -8; a <= 16; a += 1) {
-      const o = solveFlow(compare, { ...conditions, alphaDeg: a });
-      pts.push({ a, cl: o.panel.cl, cd: o.panel.cdEstimate });
+  useEffect(() => {
+    if (!compare) {
+      setSweepB([]);
+      return;
     }
-    return pts;
+    const id = window.setTimeout(() => setSweepB(runSweep(compare, conditions)), 0);
+    return () => window.clearTimeout(id);
   }, [compare, conditions.chordM, conditions.freestreamMs, conditions.nu]);
 
   const onImport = (p: FlowProfile) => {
