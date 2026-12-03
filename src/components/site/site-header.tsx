@@ -56,6 +56,7 @@ const PILLARS: Pillar[] = [
     links: [
       { id: "launches", label: "Launch Schedule", to: "/launches", hint: "Upcoming and recent launches" },
       { id: "intelligence", label: "Mission Intelligence", to: "/intelligence", hint: "Mission profiles and flight telemetry" },
+      { id: "flow", label: "Flow Tunnel", to: "/flow", hint: "2D airfoil and body flow lab" },
     ],
   },
 ];
