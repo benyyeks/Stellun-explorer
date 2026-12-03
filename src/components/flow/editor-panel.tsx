@@ -54,8 +54,8 @@ export function EditorPanel({ conditions, onChange }: Props) {
         </label>
       </div>
       <p className="flow-note">
-        This step draws the geometry and sets the tunnel conditions. Force
-        coefficients and smoke layers arrive in the next build steps.
+        Changes re-run the 2D panel solve after a short pause. Cd is only a
+        rough educational estimate — treat Cl and Cp trends as the primary signal.
       </p>
     </div>
   );
