@@ -1,13 +1,9 @@
 /**
  * Virtual 2D Flow & Wind Tunnel — shared types.
- * Catalog rows, manual/import drafts, and solver I/O all share these shapes.
  */
-
 export type FlowKind = "airfoil" | "cylinder" | "ellipse" | "bluff" | "custom";
-
 export type Point2 = { x: number; y: number };
 
-/** One selectable body in the tunnel (catalog, manual, or import). */
 export type FlowProfile = {
   id: string;
   slug: string;
@@ -31,26 +27,29 @@ export type TunnelConditions = {
 };
 
 export function reynolds(c: TunnelConditions): number {
-  if (!(c.nu > 0) || !(c.chordM > 0)) return 0;
+  if (!(c.nu > 0) || !(c.chordM > 0) || !(c.freestreamMs > 0)) return 0;
   return (c.freestreamMs * c.chordM) / c.nu;
 }
 
 export const DEFAULT_CONDITIONS: TunnelConditions = {
   alphaDeg: 4,
-  freestreamMs: 30,
+  freestreamMs: 40,
   chordM: 1,
   density: 1.225,
-  nu: 1.5e-5,
+  nu: 1.460e-5,
 };
 
 export type PanelSolution = {
   cl: number;
   cm: number;
   cdEstimate: number;
+  ld: number;
   cp: number[];
   midpoints: Point2[];
   speedRatio: number[];
   separated: boolean;
+  alphaL0Deg: number;
+  cdMethod: string;
   assumptions: string[];
 };
 
