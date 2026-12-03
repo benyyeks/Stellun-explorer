@@ -11234,3 +11234,12 @@ html:has(main.ask-page) .site-footer {
     min-height: 280px;
   }
 }
+
+.flow-assumptions {
+  margin: 12px 0 0;
+  padding: 0 0 0 16px;
+  color: var(--color-text-faint);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.flow-assumptions li { margin-bottom: 4px; }
