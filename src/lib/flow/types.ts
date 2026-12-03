@@ -48,9 +48,7 @@ export type PanelSolution = {
   cm: number;
   cdEstimate: number;
   cp: number[];
-  /** Panel midpoints in body frame (unrotated chord frame). */
   midpoints: Point2[];
-  /** Surface speed ratio V/U∞ at each panel. */
   speedRatio: number[];
   separated: boolean;
   assumptions: string[];
@@ -63,7 +61,6 @@ export type FlowField = {
   xmax: number;
   ymin: number;
   ymax: number;
-  /** Row-major u, v (nx * ny). */
   u: Float32Array;
   v: Float32Array;
 };
@@ -73,7 +70,6 @@ export type SolverOutput = {
   conditions: TunnelConditions;
   panel: PanelSolution;
   field: FlowField;
-  /** Closed polyline used for the solve (rotated to α). */
   surface: Point2[];
   elapsedMs: number;
 };
