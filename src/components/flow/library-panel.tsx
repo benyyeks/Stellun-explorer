@@ -12,29 +12,32 @@ const KINDS: { id: FlowKind | "all"; label: string }[] = [
 type Props = {
   profiles: FlowProfile[];
   selectedId: string | null;
+  compareId: string | null;
   filter: FlowKind | "all";
   catalogSource: "catalog" | "local";
   onFilter: (k: FlowKind | "all") => void;
   onSelect: (p: FlowProfile) => void;
+  onCompare: (p: FlowProfile | null) => void;
 };
 
 export function LibraryPanel({
   profiles,
   selectedId,
+  compareId,
   filter,
   catalogSource,
   onFilter,
   onSelect,
+  onCompare,
 }: Props) {
-  const list =
-    filter === "all" ? profiles : profiles.filter((p) => p.kind === filter);
+  const list = filter === "all" ? profiles : profiles.filter((p) => p.kind === filter);
 
   return (
     <div className="flow-panel">
       <div className="flow-panel-head">
         <h2>Library</h2>
         <span className="flow-meta">
-          {catalogSource === "catalog" ? "Supabase" : "Local fallback"}
+          {catalogSource === "catalog" ? "Supabase" : "Local"}
         </span>
       </div>
       <div className="flow-filters" role="tablist" aria-label="Shape kind">
@@ -57,23 +60,34 @@ export function LibraryPanel({
         ) : (
           list.map((p) => (
             <li key={p.id}>
-              <button
-                type="button"
+              <div
                 className={
-                  "flow-library-item" + (selectedId === p.id ? " is-selected" : "")
+                  "flow-library-item" +
+                  (selectedId === p.id ? " is-selected" : "") +
+                  (compareId === p.id ? " is-compare" : "")
                 }
-                onClick={() => onSelect(p)}
               >
-                <span className="flow-library-name">{p.name}</span>
-                <span className="flow-library-kind">{p.kind}</span>
-                {p.description ? (
-                  <span className="flow-library-desc">{p.description}</span>
-                ) : null}
-              </button>
+                <button type="button" className="flow-library-main" onClick={() => onSelect(p)}>
+                  <span className="flow-library-name">{p.name}</span>
+                  <span className="flow-library-kind">{p.kind}</span>
+                  {p.description ? (
+                    <span className="flow-library-desc">{p.description}</span>
+                  ) : null}
+                </button>
+                <button
+                  type="button"
+                  className="flow-compare-btn"
+                  title="Compare against primary"
+                  onClick={() => onCompare(compareId === p.id ? null : p)}
+                >
+                  {compareId === p.id ? "B ✓" : "B"}
+                </button>
+              </div>
             </li>
           ))
         )}
       </ul>
+      <p className="flow-note">Primary shape is A. Tap B on another row to compare Cl–α.</p>
     </div>
   );
 }

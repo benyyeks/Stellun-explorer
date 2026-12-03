@@ -8,55 +8,52 @@ type Props = {
 
 export function EditorPanel({ conditions, onChange }: Props) {
   const re = reynolds(conditions);
-
-  const set = (patch: Partial<TunnelConditions>) =>
-    onChange({ ...conditions, ...patch });
+  const set = (patch: Partial<TunnelConditions>) => onChange({ ...conditions, ...patch });
 
   return (
     <div className="flow-panel">
       <div className="flow-panel-head">
-        <h2>Conditions</h2>
+        <h2>Tunnel controls</h2>
         <span className="flow-meta">Re {re > 0 ? re.toExponential(2) : "—"}</span>
       </div>
       <div className="flow-fields">
         <label className="flow-field">
-          <span>Angle of attack α (°)</span>
+          <span>
+            Angle of attack α ({conditions.alphaDeg >= 0 ? "+" : ""}
+            {conditions.alphaDeg.toFixed(1)}°)
+          </span>
           <input
-            type="number"
+            type="range"
+            min={-10}
+            max={20}
             step={0.5}
-            min={-20}
-            max={25}
             value={conditions.alphaDeg}
             onChange={(e) => set({ alphaDeg: Number(e.target.value) })}
           />
         </label>
         <label className="flow-field">
-          <span>Freestream U∞ (m/s)</span>
+          <span>Freestream V∞ ({conditions.freestreamMs} m/s)</span>
           <input
-            type="number"
-            step={1}
-            min={1}
-            max={300}
+            type="range"
+            min={10}
+            max={120}
+            step={2}
             value={conditions.freestreamMs}
             onChange={(e) => set({ freestreamMs: Number(e.target.value) })}
           />
         </label>
         <label className="flow-field">
-          <span>Chord / scale (m)</span>
+          <span>Chord / scale ({conditions.chordM.toFixed(2)} m)</span>
           <input
-            type="number"
+            type="range"
+            min={0.2}
+            max={3}
             step={0.05}
-            min={0.05}
-            max={10}
             value={conditions.chordM}
             onChange={(e) => set({ chordM: Number(e.target.value) })}
           />
         </label>
       </div>
-      <p className="flow-note">
-        Changes re-run the 2D panel solve after a short pause. Cd is only a
-        rough educational estimate — treat Cl and Cp trends as the primary signal.
-      </p>
     </div>
   );
 }
