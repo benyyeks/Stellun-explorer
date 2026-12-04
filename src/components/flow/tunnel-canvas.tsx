@@ -25,10 +25,13 @@ import {
   type SmokeGrid,
 } from "@/lib/flow/smoke";
 import { createParticles, HIST, stepParticles, type Box, type Particles } from "@/lib/flow/particles";
+import { substepCount } from "@/lib/flow/smoke";
 
 /** Time for a run to morph from the previous state to the new one. */
 const TRANSITION_MS = 1100;
 const PARTICLE_COUNT = 1100;
+/** Display speed limit in chords per second. Faster flow would be drawn with more than a cell of motion per step. */
+const SPEED_CAP = 2.5;
 /** View centre (chord units) and half-width at zoom 1. The view is the same size as the flow field. */
 const VIEW_CX = 0.6;
 const VIEW_HALF_W = 1.9;
@@ -271,17 +274,21 @@ export function TunnelCanvas({ solution, kind, profileName, visualization, showS
       const box: Box = { x0: cur.x0, x1: cur.x0 + cur.nx * cur.dx, y0: cur.y0, y1: cur.y0 + cur.ny * cur.dy };
       const rows = streamRows(box.y0, box.y1);
 
+      const speedVis = Math.min(cur.speed, SPEED_CAP);
+      const nSub = substepCount(speedVis, dt, g.dx);
+      const dtSub = dt / nSub;
       let sm: Smoke | null = smokeRef.current;
       if (p.visualization === "smoke") {
         if (!sm) {
           sm = createSmoke(SMOKE_NX, SMOKE_NY, box.y0, box.y1);
           smokeRef.current = sm;
-          for (let w = 0; w < 90; w++) stepSmoke(sm, g, 1 / 30, cur.speed, diffusivity(cur.re));
+          const wsub = substepCount(speedVis, 1 / 30, g.dx);
+          for (let w = 0; w < 90; w++) for (let q = 0; q < wsub; q++) stepSmoke(sm, g, 1 / 30 / wsub, speedVis, diffusivity(cur.re));
         }
-        stepSmoke(sm, g, dt, cur.speed, diffusivity(cur.re));
+        for (let q = 0; q < nSub; q++) stepSmoke(sm, g, dtSub, speedVis, diffusivity(cur.re));
       } else {
         if (!partRef.current) partRef.current = createParticles(PARTICLE_COUNT, box, 7);
-        stepParticles(partRef.current, g, cur, dt, cur.speed, box, rows);
+        for (let q = 0; q < nSub; q++) stepParticles(partRef.current, g, cur, dtSub, speedVis, box, rows);
       }
 
       drawScene(ctx, W, H, cur, g, p.visualization, sm, partRef.current, off, offCtx, img, {
