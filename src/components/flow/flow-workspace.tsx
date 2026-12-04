@@ -12,6 +12,9 @@ import {
 } from "@/lib/flow/types";
 import { LibraryPanel } from "./library-panel";
 import { EditorPanel } from "./editor-panel";
+import { CpChart } from "./cp-chart";
+import { RunCompare } from "./run-compare";
+import { addRun, makeRunRecord, type AirSettings, type RunRecord } from "@/lib/flow/compare";
 import { ImportPanel } from "./import-panel";
 import { TunnelCanvas } from "./tunnel-canvas";
 
@@ -41,6 +44,24 @@ export function FlowWorkspace() {
   const [solveError, setSolveError] = useState<string | null>(null);
   const [showStreamlines, setShowStreamlines] = useState(true);
   const [zoom, setZoom] = useState(1);
+  const [runs, setRuns] = useState<RunRecord[]>([]);
+  const [air, setAir] = useState<AirSettings>({ altitudeFt: 0, tempC: 15, humidityPct: 0 });
+
+  const onRun = (next: TunnelConditions, nextAir: AirSettings) => {
+    setConditions(next);
+    setAir(nextAir);
+  };
+
+  const saveRun = () => {
+    if (!selected || !solution) return;
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setRuns((prev) =>
+      addRun(prev, {
+        ...makeRunRecord({ id, label: "", profileName: selected.name, conditions: solution.conditions, air, solution }),
+        label: `Run ${prev.length + 1}`,
+      }),
+    );
+  };
 
   useEffect(() => {
     let alive = true;
@@ -158,7 +179,7 @@ export function FlowWorkspace() {
             />
           )}
           <ImportPanel onImport={onImport} />
-          <EditorPanel conditions={conditions} onChange={setConditions} />
+          <EditorPanel conditions={conditions} onRun={onRun} solving={solving} hasShape={!!selected} />
           <div className="flow-panel">
             <div className="flow-panel-head">
               <h2>View</h2>
@@ -244,7 +265,7 @@ export function FlowWorkspace() {
                   </div>
                   <div className="flow-chart-wrap">
                     <p className="flow-chart-label">Cp along surface (panel index)</p>
-                    <CpChart cp={solution.panel.cp} />
+                    <CpChart midpoints={solution.panel.midpoints} cp={solution.panel.cp} />
                   </div>
                 </div>
 
@@ -258,6 +279,14 @@ export function FlowWorkspace() {
               <p className="flow-empty">{solving ? "Solving…" : "Select a shape to run the tunnel."}</p>
             )}
           </div>
+
+          <RunCompare
+            runs={runs}
+            canSave={!!selected && !!solution && !solving}
+            onSave={saveRun}
+            onRemove={(id) => setRuns((prev) => prev.filter((r) => r.id !== id))}
+            onClear={() => setRuns([])}
+          />
         </section>
       </div>
     </div>
@@ -323,28 +352,6 @@ function PolarChart({
       <path d={d} fill="none" stroke="#fbbf24" strokeWidth="2" />
       <circle cx={x(cd)} cy={y(cl)} r={4} fill="#fbbf24" stroke="#fff" strokeWidth="1.2" />
       <text x={pad.l} y={h - 4} fill="rgba(148,163,184,0.8)" fontSize="10">Cd</text>
-    </svg>
-  );
-}
-
-function CpChart({ cp }: { cp: number[] }) {
-  const w = 340;
-  const h = 130;
-  const pad = { l: 30, r: 10, t: 10, b: 22 };
-  if (!cp.length) return null;
-  const minCp = -3, maxCp = 1.2;
-  const x = (i: number) => pad.l + (i / Math.max(1, cp.length - 1)) * (w - pad.l - pad.r);
-  // Aerodynamic convention: suction (negative Cp) at top
-  const y = (c: number) => pad.t + ((c - minCp) / (maxCp - minCp)) * (h - pad.t - pad.b);
-  const d = cp
-    .map((c, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(c).toFixed(1)}`)
-    .join(" ");
-  return (
-    <svg className="flow-chart" viewBox={`0 0 ${w} ${h}`} width="100%" height={h}>
-      <line x1={pad.l} x2={w - pad.r} y1={y(0)} y2={y(0)} stroke="rgba(148,163,184,0.35)" />
-      <path d={d} fill="none" stroke="#38bdf8" strokeWidth="2" />
-      <text x={pad.l} y={h - 4} fill="rgba(148,163,184,0.8)" fontSize="10">TE→LE→TE</text>
-      <text x={pad.l - 26} y={y(-2) + 3} fill="rgba(148,163,184,0.8)" fontSize="9">−2</text>
     </svg>
   );
 }
