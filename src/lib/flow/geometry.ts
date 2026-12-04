@@ -117,6 +117,7 @@ export function rotatePolyline(points: Point2[], alphaDeg: number, pivot?: Point
   return points.map((p) => {
     const dx = p.x - px!;
     const dy = p.y - py!;
-    return { x: px! + dx * c - dy * s, y: py! + dx * s + dy * c };
+    // Rotation by −α: a positive angle pitches the leading edge up (freestream is +x).
+    return { x: px! + dx * c + dy * s, y: py! - dx * s + dy * c };
   });
 }

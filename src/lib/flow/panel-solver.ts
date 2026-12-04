@@ -1,8 +1,17 @@
 /**
- * STELLUN 2D aerodynamics core.
- * Cl: thin-airfoil + NACA α_L0 with soft stall (section accuracy).
- * Field: vortex panels scaled to that circulation (smoke / streamlines).
- * Cd: integral boundary layer + Squire–Young, plus separation pressure term.
+ * STELLUN 2D aerodynamics core (incompressible, inviscid panel model + boundary-layer drag estimate).
+ *
+ * Method: constant-strength vortex panels on the contour (stream-function condition: ψ constant on the body),
+ *   with the Kutta condition for airfoils and zero net circulation for closed bodies.
+ *   Surface speed (units of freestream)  q_i   = γ_i
+ *   Pressure coefficient                 Cp_i  = 1 − q_i²
+ *   Lift from circulation                CL    = −2 Σ γ_j ℓ_j / c          (Kutta–Joukowski)
+ *   Lift from pressure (cross-check)     CL    = Σ Cp_j Δx_j / c           (CCW contour)
+ *   Moment about c/4                     Cm    = −Σ Cp_j [(x_j − ¼)Δx_j + y_j Δy_j]   (CCW contour)
+ * Geometry: profiles are normalised to unit chord with the leading edge at x = 0. The freestream is +x.
+ * A positive angle of attack pitches the leading edge UP (the contour is rotated by −α about c/4).
+ * Limits: the inviscid model does not predict stall. The separation flag is a heuristic.
+ * Drag: integral boundary layer with Squire–Young at the trailing edge, plus a separation term (approximate).
  */
 import type {
   FlowField,
@@ -13,57 +22,106 @@ import type {
   TunnelConditions,
 } from "./types";
 import { profilePolyline, rotatePolyline } from "./geometry";
-import {
-  separationPressureCd,
-  squireYoungCd,
-} from "./boundary-layer";
+import { separationPressureCd, squireYoungCd } from "./boundary-layer";
 
 type Panel = {
-  x1: number; y1: number; x2: number; y2: number;
-  mx: number; my: number; len: number;
-  nx: number; ny: number; tx: number; ty: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  mx: number; // control point (midpoint)
+  my: number;
+  tx: number; // unit tangent, in contour (CCW) direction
+  ty: number;
+  nx: number; // unit normal (left of tangent)
+  ny: number;
+  len: number;
 };
 
-function openPoly(pts: Point2[]): Point2[] {
-  if (
-    pts.length > 2 &&
-    Math.hypot(pts[0]!.x - pts[pts.length - 1]!.x, pts[0]!.y - pts[pts.length - 1]!.y) < 1e-12
-  ) {
-    return pts.slice(0, -1);
+/** Removes a repeated closing point, so the contour is an open list of nodes. */
+export function openPoly(points: Point2[]): Point2[] {
+  if (points.length > 1) {
+    const a = points[0]!;
+    const b = points[points.length - 1]!;
+    if (Math.hypot(a.x - b.x, a.y - b.y) < 1e-9) return points.slice(0, -1);
   }
-  return pts;
+  return points.slice();
 }
 
-function buildPanels(ptsIn: Point2[]): Panel[] {
-  const pts = openPoly(ptsIn);
-  const panels: Panel[] = [];
-  const n = pts.length;
+/**
+ * Puts the contour in counter-clockwise (Selig) order, starting at the upper trailing edge.
+ * The Kutta condition and the lift sign depend on this order (research document, section 2 of the conventions).
+ */
+export function orientCcw(points: Point2[]): Point2[] {
+  let area2 = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i]!;
+    const b = points[(i + 1) % points.length]!;
+    area2 += a.x * b.y - b.x * a.y;
+  }
+  return area2 < 0 ? points.slice().reverse() : points.slice();
+}
+
+/** Normalises to unit chord with the leading edge at x = 0 (the importer already does this for .dat files). */
+export function normaliseChord(points: Point2[]): Point2[] {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  for (const p of points) {
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+  }
+  const c = maxX - minX;
+  if (!(c > 1e-9)) return points.slice();
+  return points.map((p) => ({ x: (p.x - minX) / c, y: p.y / c }));
+}
+
+/** Builds the panels on an open contour (node i to node i+1, the last panel closes the loop). */
+export function buildPanels(nodes: Point2[]): Panel[] {
+  const n = nodes.length;
+  const out: Panel[] = [];
   for (let i = 0; i < n; i++) {
-    const a = pts[i]!;
-    const b = pts[(i + 1) % n]!;
+    const a = nodes[i]!;
+    const b = nodes[(i + 1) % n]!;
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const len = Math.hypot(dx, dy) || 1e-12;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-12) continue;
     const tx = dx / len;
     const ty = dy / len;
-    const nx = -ty;
-    const ny = tx;
-    panels.push({
-      x1: a.x, y1: a.y, x2: b.x, y2: b.y,
-      mx: 0.5 * (a.x + b.x), my: 0.5 * (a.y + b.y),
-      len, nx, ny, tx, ty,
+    out.push({
+      x1: a.x,
+      y1: a.y,
+      x2: b.x,
+      y2: b.y,
+      mx: (a.x + b.x) / 2,
+      my: (a.y + b.y) / 2,
+      tx,
+      ty,
+      nx: -ty,
+      ny: tx,
+      len,
     });
   }
-  return panels;
+  return out;
 }
 
-/** Above this many points the outline is resampled: each solve costs about n^3, so long outlines freeze the page. */
+/** Point-in-polygon (ray casting), used to blank the inside of the body in the field. */
+function pointInPoly(x: number, y: number, poly: Point2[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!;
+    const b = poly[j]!;
+    if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/** Above this many nodes the contour is resampled: the solve cost grows with the cube of the count. */
 const MAX_PANELS = 180;
 
-/** Resamples an outline longer than MAX_PANELS, spaced evenly by arc length. Shorter outlines are returned unchanged. */
-function limitPanels(points: Point2[]): Point2[] {
-  const loop = openPoly(points);
-  if (loop.length <= MAX_PANELS) return points;
+export function limitPanels(nodes: Point2[]): Point2[] {
+  if (nodes.length <= MAX_PANELS) return nodes;
+  const loop = openPoly(nodes);
   const cum: number[] = [0];
   for (let i = 0; i < loop.length; i++) {
     const a = loop[i]!;
@@ -85,50 +143,133 @@ function limitPanels(points: Point2[]): Point2[] {
   return out;
 }
 
-function vortexInfluence(px: number, py: number, p: Panel): { u: number; v: number } {
-  const dx = px - p.x1;
-  const dy = py - p.y1;
-  const x = dx * p.tx + dy * p.ty;
-  const y = dx * p.nx + dy * p.ny;
-  const r1sq = x * x + y * y;
-  const r2sq = (x - p.len) * (x - p.len) + y * y;
-  if (r1sq < 1e-18 || r2sq < 1e-18) return { u: 0, v: 0 };
-  const t1 = Math.atan2(y, x);
-  const t2 = Math.atan2(y, x - p.len);
-  let dTh = t2 - t1;
-  if (dTh > Math.PI) dTh -= 2 * Math.PI;
-  if (dTh < -Math.PI) dTh += 2 * Math.PI;
-  const ut = dTh / (2 * Math.PI);
-  const un = -0.5 * Math.log(r2sq / r1sq) / (2 * Math.PI);
-  return { u: ut * p.tx + un * p.nx, v: ut * p.ty + un * p.ny };
+/**
+ * Velocity induced at (px, py) by a panel carrying unit strength (CCW point-vortex sheet), global frame.
+ * Local frame: x along the panel from its start, y along the normal. For a sheet on [0, ℓ]:
+ *   u_local = (φ₁ − φ₂) / 2π        tangential, φ₁ = atan2(y, x), φ₂ = atan2(y, x − ℓ)
+ *   v_local = ln(r₁² / r₂²) / 4π    normal
+ */
+export function panelInfluence(px: number, py: number, p: Panel): { u: number; v: number } {
+  const dxp = px - p.x1;
+  const dyp = py - p.y1;
+  const xl = dxp * p.tx + dyp * p.ty;
+  const yl = dxp * p.nx + dyp * p.ny;
+  const r1s = xl * xl + yl * yl + 1e-14;
+  const r2s = (xl - p.len) * (xl - p.len) + yl * yl + 1e-14;
+  const phi1 = Math.atan2(yl, xl);
+  const phi2 = Math.atan2(yl, xl - p.len);
+  const ul = (phi1 - phi2) / (2 * Math.PI);
+  const vl = Math.log(r1s / r2s) / (4 * Math.PI);
+  return { u: ul * p.tx + vl * p.nx, v: ul * p.ty + vl * p.ny };
 }
 
-function solveLinear(A: number[][], b: number[]): number[] {
-  const n = b.length;
-  const M = A.map((row, i) => row.slice().concat([b[i]!]));
-  for (let col = 0; col < n; col++) {
-    let piv = col;
-    for (let r = col + 1; r < n; r++) {
-      if (Math.abs(M[r]![col]!) > Math.abs(M[piv]![col]!)) piv = r;
+/**
+ * Stream function of a unit-strength panel (ψ with u = ∂ψ/∂y, v = −∂ψ/∂x), local frame as above.
+ *   ψ = −(1/4π) [F(x) − F(x − ℓ)],   F(w) = w ln(w² + y²) − 2w + 2y·atan(w/y)
+ * The vortex-panel boundary condition is that ψ is constant on the body (not zero normal velocity,
+ * which is the source-panel condition).
+ */
+export function panelPsi(px: number, py: number, p: Panel): number {
+  const dxp = px - p.x1;
+  const dyp = py - p.y1;
+  const xl = dxp * p.tx + dyp * p.ty;
+  const yl = dxp * p.nx + dyp * p.ny;
+  const F = (w: number): number => {
+    const d = w * w + yl * yl + 1e-14;
+    return w * Math.log(d) - 2 * w + (Math.abs(yl) > 1e-12 ? 2 * yl * Math.atan(w / yl) : 0);
+  };
+  return -(F(xl) - F(xl - p.len)) / (4 * Math.PI);
+}
+
+/** Gaussian elimination with partial pivoting. */
+export function solveLinear(M: number[][], rhs: number[]): number[] {
+  const n = rhs.length;
+  const A: number[][] = M.map((row, i) => [...row, rhs[i] ?? 0]);
+  for (let k = 0; k < n; k++) {
+    let piv = k;
+    for (let r = k + 1; r < n; r++) {
+      if (Math.abs(A[r]![k]!) > Math.abs(A[piv]![k]!)) piv = r;
     }
-    if (Math.abs(M[piv]![col]!) < 1e-14) continue;
-    if (piv !== col) {
-      const tmp = M[col]!;
-      M[col] = M[piv]!;
-      M[piv] = tmp;
-    }
-    const div = M[col]![col]!;
-    for (let c = col; c <= n; c++) M[col]![c]! /= div;
-    for (let r = 0; r < n; r++) {
-      if (r === col) continue;
-      const f = M[r]![col]!;
-      if (Math.abs(f) < 1e-16) continue;
-      for (let c = col; c <= n; c++) M[r]![c]! -= f * M[col]![c]!;
+    const tmp = A[k]!;
+    A[k] = A[piv]!;
+    A[piv] = tmp;
+    const rowK = A[k]!;
+    const pivot = rowK[k]!;
+    if (Math.abs(pivot) < 1e-14) continue;
+    for (let r = k + 1; r < n; r++) {
+      const rowR = A[r]!;
+      const f = rowR[k]! / pivot;
+      if (f === 0) continue;
+      for (let c = k; c <= n; c++) rowR[c] = rowR[c]! - f * rowK[c]!;
     }
   }
-  return M.map((row) => row[n]!);
+  const x = new Array<number>(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    const row = A[i]!;
+    let s = row[n]!;
+    for (let c = i + 1; c < n; c++) s -= row[c]! * x[c]!;
+    const d = row[i]!;
+    x[i] = Math.abs(d) < 1e-14 ? 0 : s / d;
+  }
+  return x;
 }
 
+/**
+ * Solves for the panel strengths γ and the body stream-function value C.
+ *   Each control point:  Σ_j γ_j ψ_ij − C = −ψ∞_i,   ψ∞ = y  (freestream (1, 0))
+ * The last equation is:
+ *   airfoils:       Kutta condition  γ_upper,TE + γ_lower,TE = 0   (panel 0 starts and panel n−1 ends at the trailing edge)
+ *   closed bodies:  zero net circulation  Σ γ_j ℓ_j = 0
+ * The surface speed of a vortex panel is γ (the jump in tangential velocity, with zero speed inside the body).
+ */
+export function solveCirculation(panels: Panel[], kutta: boolean): number[] {
+  const n = panels.length;
+  const N = n + 1;
+  const M: number[][] = [];
+  const rhs: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const pi = panels[i]!;
+    const row = new Array<number>(N).fill(0);
+    for (let j = 0; j < n; j++) row[j] = panelPsi(pi.mx, pi.my, panels[j]!);
+    row[n] = -1;
+    M.push(row);
+    rhs.push(-pi.my);
+  }
+  const last = new Array<number>(N).fill(0);
+  if (kutta) {
+    last[0] = 1;
+    last[n - 1] = 1;
+  } else {
+    for (let j = 0; j < n; j++) last[j] = panels[j]!.len;
+  }
+  M.push(last);
+  rhs.push(0);
+  return solveLinear(M, rhs).slice(0, n);
+}
+
+/** Lift and moment from the solution: circulation lift, pressure-integral lift, and Cm about c/4. */
+export function forcesFromGamma(panels: Panel[], gamma: number[]): {
+  clCirc: number;
+  clPressure: number;
+  cm: number;
+  cp: number[];
+} {
+  let gammaCirc = 0;
+  for (let j = 0; j < panels.length; j++) gammaCirc += gamma[j]! * panels[j]!.len;
+  const cp = gamma.map((g) => 1 - g * g);
+  let clPressure = 0;
+  let cm = 0;
+  for (let j = 0; j < panels.length; j++) {
+    const p = panels[j]!;
+    const dx = p.x2 - p.x1;
+    const dy = p.y2 - p.y1;
+    clPressure += cp[j]! * dx;
+    cm += -cp[j]! * ((p.mx - 0.25) * dx + p.my * dy);
+  }
+  return { clCirc: -2 * gammaCirc, clPressure, cm, cp };
+}
+
+/** Reference zero-lift angle for the NACA 4-digit codes (documented values; reported, not used in the solve). */
 export function nacaAlphaL0Deg(code: string): number {
   const c = code.replace(/\D/g, "").padStart(4, "0").slice(0, 4);
   if (c === "2412") return -2.1;
@@ -140,43 +281,17 @@ export function nacaAlphaL0Deg(code: string): number {
   return (-Math.atan((m / p) * (1 - p)) * 0.55 * 180) / Math.PI;
 }
 
-function airfoilCl(alphaDeg: number, code: string): { cl: number; separated: boolean; alphaL0: number } {
-  const alphaL0 = nacaAlphaL0Deg(code);
-  const a = (alphaDeg * Math.PI) / 180;
-  const a0 = (alphaL0 * Math.PI) / 180;
-  const cla = 2 * Math.PI * 0.95;
-  let cl = cla * (a - a0);
-  const stall = 14 + Math.min(3, Number(code.slice(2)) / 8 || 1.5);
-  let separated = false;
-  if (alphaDeg > stall) {
-    separated = true;
-    const over = alphaDeg - stall;
-    cl = cla * ((stall * Math.PI) / 180 - a0) * Math.max(0.4, 1 - 0.07 * over);
-  } else if (alphaDeg < -stall + 2) {
-    separated = true;
-    const over = -stall + 2 - alphaDeg;
-    cl = cla * (((-stall + 2) * Math.PI) / 180 - a0) * Math.max(0.4, 1 - 0.07 * over);
-  }
-  return { cl, separated, alphaL0 };
-}
-
-function pointInPoly(x: number, y: number, surface: Point2[]): boolean {
-  let odd = false;
-  for (let i = 0, j = surface.length - 1; i < surface.length; j = i++) {
-    const pi = surface[i]!;
-    const pj = surface[j]!;
-    if (pi.y > y !== pj.y > y && x < ((pj.x - pi.x) * (y - pi.y)) / (pj.y - pi.y + 1e-16) + pi.x) {
-      odd = !odd;
-    }
-  }
-  return odd;
-}
-
+/** Velocity field on a grid around the body: u = 1 + Σ γ_j u_j, v = Σ γ_j v_j (zero inside the body). */
 function sampleField(panels: Panel[], gamma: number[], surface: Point2[]): FlowField {
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
   for (const p of surface) {
-    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y);
+    maxY = Math.max(maxY, p.y);
   }
   const gx = maxX - minX || 1;
   const gy = Math.max(maxY - minY, 0.2);
@@ -194,16 +309,18 @@ function sampleField(panels: Panel[], gamma: number[], surface: Point2[]): FlowF
       const x = xmin + ((xmax - xmin) * (i + 0.5)) / nx;
       const idx = j * nx + i;
       if (pointInPoly(x, y, surface)) {
-        u[idx] = 0; v[idx] = 0; continue;
+        u[idx] = 0;
+        v[idx] = 0;
+        continue;
       }
       let uu = 1;
       let vv = 0;
-      for (let p = 0; p < panels.length; p++) {
-        const g = gamma[p]!;
-        if (Math.abs(g) < 1e-14) continue;
-        const infl = vortexInfluence(x, y, panels[p]!);
-        uu += g * infl.u;
-        vv += g * infl.v;
+      for (let k = 0; k < panels.length; k++) {
+        const g = gamma[k] ?? 0;
+        if (g === 0) continue;
+        const inf = panelInfluence(x, y, panels[k]!);
+        uu += g * inf.u;
+        vv += g * inf.v;
       }
       u[idx] = uu;
       v[idx] = vv;
@@ -212,119 +329,41 @@ function sampleField(panels: Panel[], gamma: number[], surface: Point2[]): FlowF
   return { nx, ny, xmin, xmax, ymin, ymax, u, v };
 }
 
-function solveGamma(panels: Panel[], useKutta: boolean): number[] {
-  const n = panels.length;
-  const A: number[][] = Array.from({ length: n }, () => Array(n).fill(0));
-  const rhs = new Array<number>(n).fill(0);
-  for (let i = 0; i < n; i++) {
-    const col = panels[i]!;
-    rhs[i] = -col.nx;
-    for (let j = 0; j < n; j++) {
-      if (i === j) A[i]![j] = 0;
-      else {
-        const infl = vortexInfluence(col.mx, col.my, panels[j]!);
-        A[i]![j] = infl.u * col.nx + infl.v * col.ny;
-      }
-    }
-  }
-  if (useKutta) {
-    const last = n - 1;
-    for (let j = 0; j < n; j++) A[last]![j] = 0;
-    A[last]![0] = 1;
-    A[last]![last] = 1;
-    rhs[last] = 0;
-  } else {
-    const last = n - 1;
-    for (let j = 0; j < n; j++) A[last]![j] = panels[j]!.len;
-    rhs[last] = 0;
-  }
-  for (let i = 0; i < n; i++) A[i]![i] = (A[i]![i] ?? 0) + 1e-5;
-  return solveLinear(A, rhs);
-}
-
+/** Full solve. Same output shape as before, so the workspace, canvas and smoke code are unchanged. */
 export function solveFlow(profile: FlowProfile, conditions: TunnelConditions): SolverOutput {
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
-
-  let pts = limitPanels(profilePolyline(profile));
+  const isAirfoil = profile.kind === "airfoil" || profile.kind === "custom";
+  const isBluff = profile.kind === "cylinder" || profile.kind === "bluff";
+  const nodes = orientCcw(openPoly(normaliseChord(limitPanels(profilePolyline(profile)))));
   const pivot = profile.kind === "airfoil" ? { x: 0.25, y: 0 } : undefined;
-  pts = rotatePolyline(pts, conditions.alphaDeg, pivot);
-  const surface = openPoly(pts);
-  const panels = buildPanels(pts);
-  const useKutta = profile.kind === "airfoil" || profile.kind === "custom";
-  let gamma = solveGamma(panels, useKutta);
+  const surface = rotatePolyline(nodes, conditions.alphaDeg, pivot);
+  const panels = buildPanels(surface);
+  const n = panels.length;
+  const alphaDeg = conditions.alphaDeg;
 
-  let cl = 0;
-  let cm = 0;
-  let separated = false;
-  let alphaL0 = 0;
-  if (profile.kind === "airfoil" || profile.kind === "custom") {
-    const code = String(profile.params.naca ?? "0012");
-    if (code === "import" || profile.source === "import") {
-      // Imported sections: use panel circulation for Cl
-      let Gamma = 0;
-      for (let i = 0; i < panels.length; i++) Gamma += gamma[i]! * panels[i]!.len;
-      cl = 2 * Gamma;
-      if (conditions.alphaDeg > 0 && cl < 0) {
-        cl = -cl;
-        gamma = gamma.map((g) => -g);
-      }
-      alphaL0 = 0;
-      if (Math.abs(conditions.alphaDeg) > 14) separated = true;
-    } else {
-      const aero = airfoilCl(conditions.alphaDeg, code);
-      cl = aero.cl;
-      separated = aero.separated;
-      alphaL0 = aero.alphaL0;
-      let Gamma = 0;
-      for (let i = 0; i < panels.length; i++) Gamma += gamma[i]! * panels[i]!.len;
-      const targetG = cl / 2;
-      if (Math.abs(Gamma) > 1e-8) {
-        const s = targetG / Gamma;
-        gamma = gamma.map((g) => g * s);
-      }
-    }
-    cm = -0.25 * Math.max(0, cl) * (Number(String(profile.params.naca ?? "0")[0]) > 0 ? 0.35 : 0.08);
-  } else if (profile.kind === "cylinder" || profile.kind === "bluff") {
-    cl = 0;
-    separated = true;
+  let gamma: number[] = new Array<number>(n).fill(0);
+  let forces = { clCirc: 0, clPressure: 0, cm: 0, cp: new Array<number>(n).fill(0) };
+  if (n >= 6) {
+    gamma = solveCirculation(panels, isAirfoil);
+    forces = forcesFromGamma(panels, gamma);
   }
-
-  const cp: number[] = [];
-  const speedRatio: number[] = [];
-  const midpoints: Point2[] = [];
-  for (let i = 0; i < panels.length; i++) {
-    const col = panels[i]!;
-    midpoints.push({ x: col.mx, y: col.my });
-    let ut = col.tx;
-    for (let j = 0; j < panels.length; j++) {
-      if (i === j) ut += 0.5 * gamma[i]!;
-      else {
-        const infl = vortexInfluence(col.mx, col.my, panels[j]!);
-        ut += gamma[j]! * (infl.u * col.tx + infl.v * col.ty);
-      }
-    }
-    speedRatio.push(ut);
-    cp.push(1 - ut * ut);
-  }
+  const cl = isAirfoil ? forces.clCirc : 0;
+  const cm = isAirfoil ? forces.cm : 0;
+  const cp = forces.cp;
+  const speedRatio = gamma.map((g) => Math.abs(g));
+  const midpoints = panels.map((p) => ({ x: p.mx, y: p.my }));
+  const code = String(profile.params.naca ?? "0012");
+  const separated = isBluff ? true : isAirfoil ? Math.abs(alphaDeg) > 14 : false;
 
   let cdEstimate = 0.01;
   let cdMethod = "fallback";
-  if (profile.kind === "cylinder" || profile.kind === "bluff") {
+  if (isBluff) {
     cdEstimate = 1.05;
-    cdMethod = "bluff-body reference Cd ≈ 1.0";
+    cdMethod = "bluff-body reference Cd ≈ 1.05 (fixed, not computed)";
   } else {
-    const sy = squireYoungCd(
-      midpoints,
-      speedRatio,
-      conditions.chordM,
-      conditions.freestreamMs,
-      conditions.nu,
-    );
-    const sep = separationPressureCd(speedRatio, conditions.alphaDeg, separated);
-    cdEstimate = sy.cd + sep;
-    // Mild wave of drag with Cl² from residual form drag not in BL strip
-    cdEstimate += 0.004 * cl * cl;
-    cdEstimate = Math.max(0.004, Math.min(0.35, cdEstimate));
+    const sy = squireYoungCd(midpoints, speedRatio, conditions.chordM, conditions.freestreamMs, conditions.nu);
+    const sep = separationPressureCd(speedRatio, alphaDeg, separated);
+    cdEstimate = Math.max(0.004, Math.min(0.35, sy.cd + sep));
     cdMethod = sy.detail + (sep > 0.005 ? " + separation pressure" : "");
   }
 
@@ -340,16 +379,17 @@ export function solveFlow(profile: FlowProfile, conditions: TunnelConditions): S
     midpoints,
     speedRatio,
     separated,
-    alphaL0Deg: alphaL0,
+    alphaL0Deg: isAirfoil ? nacaAlphaL0Deg(code) : 0,
     cdMethod,
     assumptions: [
-      "Airfoil Cl: thin-airfoil theory with NACA α_L0 and soft stall (imported shapes use panel Γ)",
-      "Cd: integral boundary layer (Thwaites → turbulent) + Squire–Young at TE, plus separation term",
-      "Velocity field: vortex panels for smoke and streamlines",
-      "2D section only — not a 3D wing or full RANS CFD",
+      "Lift: constant-strength vortex panels with the Kutta condition; CL = −2Γ/c (Kutta–Joukowski)",
+      "Pressure: Cp = 1 − (γ/V∞)²; the pressure integral is used as a cross-check",
+      "Pitching moment: Cm about c/4 from the pressure distribution (CCW contour)",
+      "Drag: integral boundary layer with Squire–Young at the trailing edge, plus separation term (approximate)",
+      "Stall and separation are NOT predicted by the inviscid model; the separation flag is a heuristic",
+      "2D section only; compressibility and wall corrections are not included",
     ],
   };
-
   const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
   return {
     profileId: profile.id,
@@ -359,4 +399,21 @@ export function solveFlow(profile: FlowProfile, conditions: TunnelConditions): S
     surface,
     elapsedMs: t1 - t0,
   };
+}
+
+/** Diagnostics for tests and checks: both lift estimates and the moment, without the drag model. */
+export function panelCheck(profile: FlowProfile, alphaDeg: number): {
+  clCirc: number;
+  clPressure: number;
+  cm: number;
+  gamma: number[];
+  surface: Point2[];
+} {
+  const nodes = orientCcw(openPoly(normaliseChord(limitPanels(profilePolyline(profile)))));
+  const pivot = profile.kind === "airfoil" ? { x: 0.25, y: 0 } : undefined;
+  const surface = rotatePolyline(nodes, alphaDeg, pivot);
+  const panels = buildPanels(surface);
+  const gamma = solveCirculation(panels, profile.kind === "airfoil" || profile.kind === "custom");
+  const f = forcesFromGamma(panels, gamma);
+  return { clCirc: f.clCirc, clPressure: f.clPressure, cm: f.cm, gamma, surface };
 }
