@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { NumberStepper } from "./number-stepper";
 import { loadFlowProfiles } from "@/lib/flow/profiles";
 import { solveFlow } from "@/lib/flow/panel-solver";
 import {
@@ -170,17 +171,9 @@ export function FlowWorkspace() {
               />
               Streamlines
             </label>
-            <label className="flow-field" style={{ marginTop: 10 }}>
-              <span>Zoom {zoom.toFixed(2)}×</span>
-              <input
-                type="range"
-                min={0.7}
-                max={2.2}
-                step={0.05}
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-              />
-            </label>
+            <div style={{ marginTop: 10 }}>
+              <NumberStepper label="Zoom" value={zoom} min={0.7} max={2.2} step={0.05} decimals={2} onChange={setZoom} />
+            </div>
           </div>
         </aside>
 

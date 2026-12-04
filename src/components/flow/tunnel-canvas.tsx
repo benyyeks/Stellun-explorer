@@ -161,7 +161,7 @@ export function TunnelCanvas({
         ctx.closePath();
         ctx.fillStyle = "#1e293b";
         ctx.fill();
-        ctx.strokeStyle = "#e2e8f0";
+        ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1.5;
         ctx.stroke();
 

@@ -1,4 +1,7 @@
 import type { TunnelConditions } from "@/lib/flow/types";
+import { NumberStepper } from "./number-stepper";
+import { useState } from "react";
+import { airProperties } from "@/lib/flow/atmosphere";
 import { reynolds } from "@/lib/flow/types";
 
 type Props = {
@@ -10,6 +13,14 @@ export function EditorPanel({ conditions, onChange }: Props) {
   const re = reynolds(conditions);
   const set = (patch: Partial<TunnelConditions>) => onChange({ ...conditions, ...patch });
 
+  // Air: altitude, temperature and humidity set density and viscosity (ISA with humidity and Sutherland)
+  const [air, setAir] = useState({ altitudeM: 0, tempC: 15, humidityPct: 0 });
+  const applyAir = (next: { altitudeM: number; tempC: number; humidityPct: number }) => {
+    setAir(next);
+    const a = airProperties(next);
+    set({ density: a.density, nu: a.nu });
+  };
+
   return (
     <div className="flow-panel">
       <div className="flow-panel-head">
@@ -17,42 +28,39 @@ export function EditorPanel({ conditions, onChange }: Props) {
         <span className="flow-meta">Re {re > 0 ? re.toExponential(2) : "—"}</span>
       </div>
       <div className="flow-fields">
-        <label className="flow-field">
-          <span>
+        <NumberStepper
+          label={<>
             Angle of attack α ({conditions.alphaDeg >= 0 ? "+" : ""}
             {conditions.alphaDeg.toFixed(1)}°)
-          </span>
-          <input
-            type="range"
-            min={-10}
-            max={20}
-            step={0.5}
-            value={conditions.alphaDeg}
-            onChange={(e) => set({ alphaDeg: Number(e.target.value) })}
-          />
-        </label>
-        <label className="flow-field">
-          <span>Freestream V∞ ({conditions.freestreamMs} m/s)</span>
-          <input
-            type="range"
-            min={10}
-            max={120}
-            step={2}
-            value={conditions.freestreamMs}
-            onChange={(e) => set({ freestreamMs: Number(e.target.value) })}
-          />
-        </label>
-        <label className="flow-field">
-          <span>Chord / scale ({conditions.chordM.toFixed(2)} m)</span>
-          <input
-            type="range"
-            min={0.2}
-            max={3}
-            step={0.05}
-            value={conditions.chordM}
-            onChange={(e) => set({ chordM: Number(e.target.value) })}
-          />
-        </label>
+          </>}
+          value={conditions.alphaDeg}
+          min={-10}
+          max={20}
+          step={0.5}
+          onChange={(v) => set({ alphaDeg: v })}
+        />
+        <NumberStepper
+          label={<>Freestream V∞ ({conditions.freestreamMs} m/s)</>}
+          value={conditions.freestreamMs}
+          min={10}
+          max={120}
+          step={2}
+          onChange={(v) => set({ freestreamMs: v })}
+        />
+        <NumberStepper
+          label={<>Chord / scale ({conditions.chordM.toFixed(2)} m)</>}
+          value={conditions.chordM}
+          min={0.2}
+          max={3}
+          step={0.05}
+          onChange={(v) => set({ chordM: v })}
+        />
+        <NumberStepper label="Altitude (m)" value={air.altitudeM} min={0} max={11000} step={100} decimals={0}
+          onChange={(v) => applyAir({ ...air, altitudeM: v })} />
+        <NumberStepper label="Air temperature (°C)" value={air.tempC} min={-40} max={50} step={1} decimals={0}
+          onChange={(v) => applyAir({ ...air, tempC: v })} />
+        <NumberStepper label="Relative humidity (%)" value={air.humidityPct} min={0} max={100} step={5} decimals={0}
+          onChange={(v) => applyAir({ ...air, humidityPct: v })} />
       </div>
     </div>
   );
