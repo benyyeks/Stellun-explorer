@@ -221,8 +221,15 @@ export function buildFlowModel(solution: SolverOutput, kind: FlowKind): FlowFram
   const exceed = clamp((Math.abs(alphaDeg) - 14) / 6, 0, 1);
   const sepOn = solution.panel.separated && kind === "airfoil" && exceed > 0;
   const gammaV = -sign * 0.2 * exceed;
-  const xv = 0.6;
-  const yv = sign * (0.09 + 0.03 * exceed);
+  // The separation vortex sits downstream of the body, in the wake, and does not act upstream of the body.
+  let xMinBody = Infinity;
+  let xMaxBody = -Infinity;
+  for (const p of body) {
+    xMinBody = Math.min(xMinBody, p.x);
+    xMaxBody = Math.max(xMaxBody, p.x);
+  }
+  const xv = xMaxBody + 0.12;
+  const yv = te.y + sign * (0.1 + 0.03 * exceed);
   const rc = 0.09;
 
   const N = nx * ny;
@@ -266,9 +273,10 @@ export function buildFlowModel(solution: SolverOutput, kind: FlowKind): FlowFram
       let v = (V[idx] ?? 0) * pr;
       if (x > te.x) u *= 1 - wakeDeficit(x - te.x, y, te.y, cd, bTE);
       if (sepOn) {
+        const w = smoothstep(xMinBody, xMaxBody, x);
         const [du, dv] = lambOseen(x, y, xv, yv, gammaV, rc);
-        u += du;
-        v += dv;
+        u += du * w;
+        v += dv * w;
       }
       U[idx] = u;
       V[idx] = v;
