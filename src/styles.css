@@ -11292,3 +11292,12 @@ html:has(main.ask-page) .site-footer {
   .flow-library-list { max-height: 220px; }
   .flow-stage { min-height: 280px; }
 }
+
+/* Wind tunnel: number fields with − and + toggles */
+.flow-stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.flow-stepper-label { font-size: 0.9rem; color: var(--color-text-muted); }
+.flow-stepper-control { display: inline-flex; align-items: stretch; border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; }
+.flow-stepper-control button { width: 36px; border: 0; background: transparent; color: var(--color-text); font-size: 1.1rem; cursor: pointer; }
+.flow-stepper-control button:disabled { opacity: 0.35; cursor: default; }
+.flow-stepper-control input { width: 72px; border: 0; border-left: 1px solid var(--color-border); border-right: 1px solid var(--color-border); background: transparent; color: var(--color-text); text-align: center; font: inherit; padding: 6px 4px; }
+
