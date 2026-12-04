@@ -33,3 +33,10 @@ export function airProperties(input: AirInput): AirState {
   const mu = (1.458e-6 * Math.pow(tK, 1.5)) / (tK + 110.4);
   return { density, nu: mu / density, pressurePa: p, tempK: tK, muPaS: mu };
 }
+
+/** The tunnel altitude control is in feet. The air model works in metres (ISA is valid to 11 km ≈ 36,089 ft). */
+export const ALTITUDE_MAX_FT = 36000;
+export function feetToMeters(ft: number): number {
+  return ft * 0.3048;
+}
+
