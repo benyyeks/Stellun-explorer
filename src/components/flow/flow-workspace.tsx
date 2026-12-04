@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { NumberStepper } from "./number-stepper";
 import { loadFlowProfiles } from "@/lib/flow/profiles";
 import { solveFlow } from "@/lib/flow/panel-solver";
 import {
@@ -51,6 +50,10 @@ export function FlowWorkspace() {
   const onRun = (next: TunnelConditions, nextAir: AirSettings) => {
     setConditions(next);
     setAir(nextAir);
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    window.requestAnimationFrame(() => {
+      document.getElementById("flow-tunnel-view")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
   };
 
   const saveRun = () => {
@@ -176,21 +179,17 @@ export function FlowWorkspace() {
             />
           )}
           <ImportPanel onImport={onImport} />
-          <EditorPanel conditions={conditions} onRun={onRun} solving={solving} hasShape={!!selected} />
-          <div className="flow-panel">
-            <div className="flow-panel-head"><h2>View</h2></div>
-            <div className="flow-seg" role="group" aria-label="Flow visualisation">
-              <button type="button" className="flow-seg-btn" aria-pressed={visualization === "smoke"} onClick={() => setVisualization("smoke")}>Smoke</button>
-              <button type="button" className="flow-seg-btn" aria-pressed={visualization === "particles"} onClick={() => setVisualization("particles")}>Particles</button>
-            </div>
-            <label className="flow-check">
-              <input type="checkbox" checked={showStreamlines} onChange={(e) => setShowStreamlines(e.target.checked)} />
-              Streamlines
-            </label>
-            <div style={{ marginTop: 10 }}>
-              <NumberStepper label="Zoom" value={zoom} min={0.7} max={2.2} step={0.05} decimals={2} onChange={setZoom} />
-            </div>
-          </div>
+          <EditorPanel
+            conditions={conditions}
+            onRun={onRun}
+            solving={solving}
+            hasShape={!!selected}
+            visualization={visualization}
+            onVisualization={setVisualization}
+            showStreamlines={showStreamlines}
+            onShowStreamlines={setShowStreamlines}
+          />
+          
         </aside>
 
         <section className="flow-main" aria-label="Tunnel">
@@ -202,8 +201,12 @@ export function FlowWorkspace() {
             showStreamlines={showStreamlines}
             zoom={zoom}
             solving={solving}
-            caption={selected ? `${selected.name} · α ${conditions.alphaDeg >= 0 ? "+" : ""}${conditions.alphaDeg.toFixed(1)}° · V∞ ${conditions.freestreamMs} m/s` : ""}
+            caption={selected ? `${selected.name} · α ${conditions.alphaDeg >= 0 ? "+" : ""}${conditions.alphaDeg.toFixed(1)}° · V∞ ${conditions.freestreamMs} m/s${solution?.panel.separated ? " · post-stall flow not modelled" : ""}` : ""}
           />
+          <div className="flow-zoom">
+            <label htmlFor="flow-zoom-range">Zoom <span className="flow-zoom-value">{zoom.toFixed(2)}×</span></label>
+            <input id="flow-zoom-range" type="range" min={0.7} max={2.2} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
+          </div>
 
           <div className="flow-telemetry glass glass-card">
             <div className="flow-telemetry-bar">

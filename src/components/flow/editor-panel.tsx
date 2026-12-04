@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { TunnelConditions } from "@/lib/flow/types";
 import { reynolds } from "@/lib/flow/types";
-import { airProperties, ALTITUDE_MAX_FT, feetToMeters } from "@/lib/flow/atmosphere";
+import { airProperties, feetToMeters } from "@/lib/flow/atmosphere";
 import type { AirSettings } from "@/lib/flow/compare";
 import { NumberStepper } from "./number-stepper";
 
@@ -10,12 +10,48 @@ type Props = {
   onRun: (next: TunnelConditions, air: AirSettings) => void;
   solving: boolean;
   hasShape: boolean;
+  visualization: "smoke" | "particles";
+  onVisualization: (v: "smoke" | "particles") => void;
+  showStreamlines: boolean;
+  onShowStreamlines: (v: boolean) => void;
 };
 
 type Draft = AirSettings & { alphaDeg: number; freestreamMs: number; chordM: number };
 
-/** Values are edited as a draft. The solver only runs when Run simulation is pressed. */
-export function EditorPanel({ conditions, onRun, solving, hasShape }: Props) {
+const fmt = (x: number, d: number) => (Number.isFinite(x) ? x.toFixed(d) : "—");
+
+function Switch({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
+  return (
+    <div className="flow-switch-row">
+      <span className="flow-switch-text">
+        <span className="flow-switch-label" id={`switch-${label}`}>{label}</span>
+        <span className="flow-switch-hint">{hint}</span>
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={`switch-${label}`}
+        className={`flow-switch${checked ? " is-on" : ""}`}
+        onClick={() => onChange(!checked)}
+      >
+        <span className="flow-switch-knob" />
+      </button>
+    </div>
+  );
+}
+
+/** Values are edited as a draft. The tunnel only changes when Run simulation is pressed. No input is clamped. */
+export function EditorPanel({
+  conditions,
+  onRun,
+  solving,
+  hasShape,
+  visualization,
+  onVisualization,
+  showStreamlines,
+  onShowStreamlines,
+}: Props) {
   const re = reynolds(conditions);
   const [draft, setDraft] = useState<Draft>(() => ({
     alphaDeg: conditions.alphaDeg,
@@ -26,11 +62,11 @@ export function EditorPanel({ conditions, onRun, solving, hasShape }: Props) {
     humidityPct: 0,
   }));
 
-  const air = airProperties({
-    altitudeM: feetToMeters(draft.altitudeFt),
-    tempC: draft.tempC,
-    humidityPct: draft.humidityPct,
-  });
+  const altitudeM = feetToMeters(draft.altitudeFt);
+  const air = airProperties({ altitudeM, tempC: draft.tempC, humidityPct: draft.humidityPct });
+  const soundSpeed = Math.sqrt(1.4 * 287.05 * (draft.tempC + 273.15));
+  const mach = draft.freestreamMs / soundSpeed;
+
   const dirty =
     draft.alphaDeg !== conditions.alphaDeg ||
     draft.freestreamMs !== conditions.freestreamMs ||
@@ -60,35 +96,28 @@ export function EditorPanel({ conditions, onRun, solving, hasShape }: Props) {
       </div>
       <div className="flow-fields">
         <NumberStepper
-          label={<>Angle of attack α ({draft.alphaDeg >= 0 ? "+" : ""}{draft.alphaDeg.toFixed(1)}°)</>}
+          label={<>Angle of attack α ({draft.alphaDeg >= 0 ? "+" : ""}{fmt(draft.alphaDeg, 1)}°)</>}
           value={draft.alphaDeg}
-          min={-10}
-          max={20}
           step={0.5}
+          decimals={1}
           onChange={(v) => setDraft({ ...draft, alphaDeg: v })}
         />
         <NumberStepper
           label={<>Freestream V∞ ({draft.freestreamMs} m/s)</>}
           value={draft.freestreamMs}
-          min={10}
-          max={120}
           step={2}
           onChange={(v) => setDraft({ ...draft, freestreamMs: v })}
         />
         <NumberStepper
-          label={<>Chord / scale ({draft.chordM.toFixed(2)} m)</>}
+          label={<>Chord / scale ({fmt(draft.chordM, 2)} m)</>}
           value={draft.chordM}
-          min={0.2}
-          max={3}
           step={0.05}
           decimals={2}
           onChange={(v) => setDraft({ ...draft, chordM: v })}
         />
         <NumberStepper
-          label={<>Altitude (ft) — {Math.round(feetToMeters(draft.altitudeFt))} m</>}
+          label={<>Altitude (ft) — {fmt(altitudeM, 0)} m</>}
           value={draft.altitudeFt}
-          min={0}
-          max={ALTITUDE_MAX_FT}
           step={500}
           decimals={0}
           onChange={(v) => setDraft({ ...draft, altitudeFt: v })}
@@ -96,8 +125,6 @@ export function EditorPanel({ conditions, onRun, solving, hasShape }: Props) {
         <NumberStepper
           label="Air temperature (°C)"
           value={draft.tempC}
-          min={-40}
-          max={50}
           step={1}
           decimals={0}
           onChange={(v) => setDraft({ ...draft, tempC: v })}
@@ -105,16 +132,22 @@ export function EditorPanel({ conditions, onRun, solving, hasShape }: Props) {
         <NumberStepper
           label="Relative humidity (%)"
           value={draft.humidityPct}
-          min={0}
-          max={100}
           step={5}
           decimals={0}
           onChange={(v) => setDraft({ ...draft, humidityPct: v })}
         />
       </div>
       <p className="flow-air-readout" aria-live="polite">
-        Air: ρ {air.density.toFixed(4)} kg/m³ · ν {air.nu.toExponential(3)} m²/s · p {(air.pressurePa / 1000).toFixed(2)} kPa
+        Air: ρ {fmt(air.density, 4)} kg/m³ · ν {Number.isFinite(air.nu) ? air.nu.toExponential(3) : "—"} m²/s · p{" "}
+        {fmt(air.pressurePa / 1000, 2)} kPa · Mach {fmt(mach, 3)}
       </p>
+      <Switch
+        label="Particles"
+        hint={visualization === "particles" ? "Showing particles" : "Showing smoke"}
+        checked={visualization === "particles"}
+        onChange={(on) => onVisualization(on ? "particles" : "smoke")}
+      />
+      <Switch label="Streamlines" hint="Off by default" checked={showStreamlines} onChange={onShowStreamlines} />
       <div className="flow-run-block">
         <button type="button" className="flow-run-primary" onClick={run} disabled={!hasShape || solving}>
           {solving ? "Solving…" : "Run simulation"}

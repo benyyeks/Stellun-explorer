@@ -191,22 +191,15 @@ export function TunnelCanvas({ solution, kind, profileName, visualization, showS
   const smokeRef = useRef<Smoke | null>(null);
   const gridRef = useRef<SmokeGrid | null>(null);
   const partRef = useRef<Particles | null>(null);
-  const profileRef = useRef("");
 
   // A new frame starts a morph from whatever is on screen now (unless the profile changed).
   useEffect(() => {
-    const sameProfile = profileRef.current === profileName;
-    profileRef.current = profileName;
     if (!frame) {
       targetRef.current = null;
       return;
     }
     const shown = shownRef.current;
-    fromRef.current = sameProfile && shown && shown.nx === frame.nx && shown.ny === frame.ny ? copyFrame(shown) : null;
-    if (!sameProfile) {
-      smokeRef.current = null;
-      partRef.current = null;
-    }
+    fromRef.current = shown && shown.nx === frame.nx && shown.ny === frame.ny ? copyFrame(shown) : null;
     targetRef.current = frame;
     startRef.current = performance.now();
   }, [frame, profileName]);
@@ -288,7 +281,7 @@ export function TunnelCanvas({ solution, kind, profileName, visualization, showS
         stepSmoke(sm, g, dt, cur.speed, diffusivity(cur.re));
       } else {
         if (!partRef.current) partRef.current = createParticles(PARTICLE_COUNT, box, 7);
-        stepParticles(partRef.current, cur, dt, cur.speed, box, rows);
+        stepParticles(partRef.current, g, cur, dt, cur.speed, box, rows);
       }
 
       drawScene(ctx, W, H, cur, g, p.visualization, sm, partRef.current, off, offCtx, img, {
@@ -306,6 +299,7 @@ export function TunnelCanvas({ solution, kind, profileName, visualization, showS
   return (
     <canvas
       ref={canvasRef}
+      id="flow-tunnel-view"
       className="flow-tunnel-canvas"
       role="img"
       aria-label={profileName ? `Flow around ${profileName}` : "Wind tunnel"}
