@@ -11320,3 +11320,10 @@ html:has(main.ask-page) .site-footer {
 .flow-run-remove { margin-left: 6px; background: none; border: 0; color: #94a3b8; cursor: pointer; font-size: 1rem; }
 .flow-cp-legend { margin: 6px 0 0; font-size: 0.75rem; color: #94a3b8; }
 
+/* Wind tunnel: viewport, view controls */
+.flow-tunnel-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1.2838 / 1; background: #000; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08); }
+.flow-seg { display: inline-flex; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; overflow: hidden; margin: 6px 0 8px; }
+.flow-seg-btn { padding: 6px 12px; background: transparent; border: 0; color: #cbd5e1; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.flow-seg-btn[aria-pressed="true"] { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.flow-check { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: #cbd5e1; margin: 4px 0; }
+
