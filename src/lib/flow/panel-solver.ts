@@ -281,26 +281,20 @@ export function nacaAlphaL0Deg(code: string): number {
   return (-Math.atan((m / p) * (1 - p)) * 0.55 * 180) / Math.PI;
 }
 
-/** Velocity field on a grid around the body: u = 1 + Σ γ_j u_j, v = Σ γ_j v_j (zero inside the body). */
+/** Display domain for the flow field, in chord units. The tunnel view and the smoke use the same bounds. */
+export const FIELD_BOUNDS = { xmin: -1.2, xmax: 2.6, ymin: -1.48, ymax: 1.48 };
+const FIELD_NX = 160;
+const FIELD_NY = 90;
+
+function emptyField(): FlowField {
+  return { nx: 0, ny: 0, xmin: FIELD_BOUNDS.xmin, xmax: FIELD_BOUNDS.xmax, ymin: FIELD_BOUNDS.ymin, ymax: FIELD_BOUNDS.ymax, u: new Float32Array(0), v: new Float32Array(0) };
+}
+
+/** Velocity on the display grid: u = 1 + Σ γ_j u_j, v = Σ γ_j v_j, zero inside the body. */
 function sampleField(panels: Panel[], gamma: number[], surface: Point2[]): FlowField {
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  for (const p of surface) {
-    minX = Math.min(minX, p.x);
-    maxX = Math.max(maxX, p.x);
-    minY = Math.min(minY, p.y);
-    maxY = Math.max(maxY, p.y);
-  }
-  const gx = maxX - minX || 1;
-  const gy = Math.max(maxY - minY, 0.2);
-  const xmin = minX - 1.2 * gx;
-  const xmax = maxX + 2.0 * gx;
-  const ymin = minY - 1.3 * gy;
-  const ymax = maxY + 1.3 * gy;
-  const nx = 96;
-  const ny = 60;
+  const { xmin, xmax, ymin, ymax } = FIELD_BOUNDS;
+  const nx = FIELD_NX;
+  const ny = FIELD_NY;
   const u = new Float32Array(nx * ny);
   const v = new Float32Array(nx * ny);
   for (let j = 0; j < ny; j++) {
@@ -308,11 +302,7 @@ function sampleField(panels: Panel[], gamma: number[], surface: Point2[]): FlowF
     for (let i = 0; i < nx; i++) {
       const x = xmin + ((xmax - xmin) * (i + 0.5)) / nx;
       const idx = j * nx + i;
-      if (pointInPoly(x, y, surface)) {
-        u[idx] = 0;
-        v[idx] = 0;
-        continue;
-      }
+      if (pointInPoly(x, y, surface)) { u[idx] = 0; v[idx] = 0; continue; }
       let uu = 1;
       let vv = 0;
       for (let k = 0; k < panels.length; k++) {
@@ -330,7 +320,11 @@ function sampleField(panels: Panel[], gamma: number[], surface: Point2[]): FlowF
 }
 
 /** Full solve. Same output shape as before, so the workspace, canvas and smoke code are unchanged. */
-export function solveFlow(profile: FlowProfile, conditions: TunnelConditions): SolverOutput {
+export function solveFlow(
+  profile: FlowProfile,
+  conditions: TunnelConditions,
+  options: { withField?: boolean } = {},
+): SolverOutput {
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
   const isAirfoil = profile.kind === "airfoil" || profile.kind === "custom";
   const isBluff = profile.kind === "cylinder" || profile.kind === "bluff";
@@ -352,7 +346,7 @@ export function solveFlow(profile: FlowProfile, conditions: TunnelConditions): S
   const cp = forces.cp;
   const speedRatio = gamma.map((g) => Math.abs(g));
   const midpoints = panels.map((p) => ({ x: p.mx, y: p.my }));
-  const code = String(profile.params.naca ?? "0012");
+  const code = String(profile.params["naca"] ?? "0012");
   const separated = isBluff ? true : isAirfoil ? Math.abs(alphaDeg) > 14 : false;
 
   let cdEstimate = 0.01;
@@ -367,7 +361,7 @@ export function solveFlow(profile: FlowProfile, conditions: TunnelConditions): S
     cdMethod = sy.detail + (sep > 0.005 ? " + separation pressure" : "");
   }
 
-  const field = sampleField(panels, gamma, surface);
+  const field = options.withField === false ? emptyField() : sampleField(panels, gamma, surface);
   const ld = Math.abs(cdEstimate) > 1e-9 ? cl / cdEstimate : 0;
 
   const panel: PanelSolution = {
