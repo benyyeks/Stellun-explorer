@@ -24,7 +24,7 @@ type Sweep = { a: number; cl: number; cd: number };
 function runSweep(profile: FlowProfile, base: TunnelConditions): Sweep[] {
   const pts: Sweep[] = [];
   for (let a = -8; a <= 16; a += 2) {
-    const o = solveFlow(profile, { ...base, alphaDeg: a });
+    const o = solveFlow(profile, { ...base, alphaDeg: a }, { withField: false });
     pts.push({ a, cl: o.panel.cl, cd: o.panel.cdEstimate });
   }
   return pts;
@@ -42,7 +42,8 @@ export function FlowWorkspace() {
   const [solution, setSolution] = useState<SolverOutput | null>(null);
   const [solving, setSolving] = useState(false);
   const [solveError, setSolveError] = useState<string | null>(null);
-  const [showStreamlines, setShowStreamlines] = useState(true);
+  const [showStreamlines, setShowStreamlines] = useState(false);
+  const [visualization, setVisualization] = useState<"smoke" | "particles">("smoke");
   const [zoom, setZoom] = useState(1);
   const [runs, setRuns] = useState<RunRecord[]>([]);
   const [air, setAir] = useState<AirSettings>({ altitudeFt: 0, tempC: 15, humidityPct: 0 });
@@ -142,11 +143,7 @@ export function FlowWorkspace() {
       <header className="flow-hero">
         <p className="flow-kicker">Engineering lab</p>
         <h1>2D Flow Tunnel</h1>
-        <p className="flow-lead">
-          Subsonic section lab with streamlines, dense smoke, Cl–α / drag polar /
-          Cp charts, shape import, and A/B compare. Cd uses an integral boundary
-          layer (Squire–Young), not a flat k·Cl² guess.
-        </p>
+        <p className="flow-lead">Set the angle, speed and air, then press Run simulation. The flow, the boundary layer and the wake update with each run.</p>
       </header>
 
       {loadError ? (
@@ -181,15 +178,13 @@ export function FlowWorkspace() {
           <ImportPanel onImport={onImport} />
           <EditorPanel conditions={conditions} onRun={onRun} solving={solving} hasShape={!!selected} />
           <div className="flow-panel">
-            <div className="flow-panel-head">
-              <h2>View</h2>
+            <div className="flow-panel-head"><h2>View</h2></div>
+            <div className="flow-seg" role="group" aria-label="Flow visualisation">
+              <button type="button" className="flow-seg-btn" aria-pressed={visualization === "smoke"} onClick={() => setVisualization("smoke")}>Smoke</button>
+              <button type="button" className="flow-seg-btn" aria-pressed={visualization === "particles"} onClick={() => setVisualization("particles")}>Particles</button>
             </div>
             <label className="flow-check">
-              <input
-                type="checkbox"
-                checked={showStreamlines}
-                onChange={(e) => setShowStreamlines(e.target.checked)}
-              />
+              <input type="checkbox" checked={showStreamlines} onChange={(e) => setShowStreamlines(e.target.checked)} />
               Streamlines
             </label>
             <div style={{ marginTop: 10 }}>
@@ -200,22 +195,20 @@ export function FlowWorkspace() {
 
         <section className="flow-main" aria-label="Tunnel">
           <TunnelCanvas
-            profile={selected}
-            conditions={conditions}
             solution={solution}
-            solving={solving}
+            kind={selected?.kind ?? "airfoil"}
+            profileName={selected?.name ?? ""}
+            visualization={visualization}
             showStreamlines={showStreamlines}
             zoom={zoom}
+            solving={solving}
+            caption={selected ? `${selected.name} · α ${conditions.alphaDeg >= 0 ? "+" : ""}${conditions.alphaDeg.toFixed(1)}° · V∞ ${conditions.freestreamMs} m/s` : ""}
           />
 
           <div className="flow-telemetry glass glass-card">
             <div className="flow-telemetry-bar">
               <h2 className="flow-telemetry-title">Aerodynamic telemetry</h2>
-              {solution?.panel.separated ? (
-                <span className="flow-badge flow-badge-warn">Stall risk</span>
-              ) : (
-                <span className="flow-badge flow-badge-ok">Attached (model)</span>
-              )}
+              
             </div>
             {selected && solution ? (
               <>
@@ -245,7 +238,6 @@ export function FlowWorkspace() {
                     <dd>{solution.panel.alphaL0Deg.toFixed(1)}°</dd>
                   </div>
                 </dl>
-                <p className="flow-cd-method">{solution.panel.cdMethod}</p>
 
                 <div className="flow-charts">
                   <div className="flow-chart-wrap">
@@ -264,16 +256,12 @@ export function FlowWorkspace() {
                     <PolarChart sweep={sweepA} cl={solution.panel.cl} cd={solution.panel.cdEstimate} />
                   </div>
                   <div className="flow-chart-wrap">
-                    <p className="flow-chart-label">Cp along surface (panel index)</p>
+                    <p className="flow-chart-label">Pressure coefficient, Cp vs x/c</p>
                     <CpChart midpoints={solution.panel.midpoints} cp={solution.panel.cp} />
                   </div>
                 </div>
 
-                <ul className="flow-assumptions">
-                  {solution.panel.assumptions.map((a) => (
-                    <li key={a}>{a}</li>
-                  ))}
-                </ul>
+                
               </>
             ) : (
               <p className="flow-empty">{solving ? "Solving…" : "Select a shape to run the tunnel."}</p>

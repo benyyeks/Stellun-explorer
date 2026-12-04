@@ -14,10 +14,17 @@ type Props = {
 export function NumberStepper({ label, value, min, max, step, decimals, onChange }: Props) {
   const places = decimals ?? (step < 1 ? (String(step).split(".")[1] ?? "").length : 0);
   const [text, setText] = useState(value.toFixed(places));
-  useEffect(() => setText(value.toFixed(places)), [value, places]);
+  useEffect(() => {
+    setText(value.toFixed(places));
+  }, [value, places]);
 
   const clamp = (v: number) => Math.min(max, Math.max(min, Number((Math.round(v / step) * step).toFixed(places))));
-  const set = (v: number) => onChange(clamp(v));
+  // The shown text always follows the clamped value, even when the parent value does not change.
+  const set = (v: number) => {
+    const next = clamp(v);
+    onChange(next);
+    setText(next.toFixed(places));
+  };
   const commit = (raw: string) => {
     const n = Number(raw);
     if (!Number.isFinite(n) || raw.trim() === "") {

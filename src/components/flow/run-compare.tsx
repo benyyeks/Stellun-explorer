@@ -1,4 +1,4 @@
-import { COMPARE_ROWS, MAX_RUNS, deltaFrom, type RunRecord } from "@/lib/flow/compare";
+import { COMPARE_ROWS, MAX_RUNS, deltaFrom, runsToCsv, type RunRecord } from "@/lib/flow/compare";
 
 type Props = {
   runs: RunRecord[];
@@ -22,8 +22,22 @@ export function RunCompare({ runs, canSave, onSave, onRemove, onClear }: Props) 
     { label: "Air temperature", value: (r) => `${r.air.tempC} °C` },
     { label: "Relative humidity", value: (r) => `${r.air.humidityPct} %` },
     { label: "Air density ρ", value: (r) => `${r.densityKgM3.toFixed(4)} kg/m³` },
-    { label: "Separation flag (heuristic)", value: (r) => (r.separated ? "Yes" : "No") },
+    { label: "Separation flag", value: (r) => (r.separated ? "Yes" : "No") },
   ];
+
+  const exportCsv = () => {
+    const csv = runsToCsv(runs);
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "stellun-run-comparison.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   return (
     <section className="flow-compare glass glass-card" aria-label="Compare runs">
       <div className="flow-telemetry-bar">
@@ -33,6 +47,9 @@ export function RunCompare({ runs, canSave, onSave, onRemove, onClear }: Props) 
       <div className="flow-run-actions">
         <button type="button" className="flow-run-button" onClick={onSave} disabled={!canSave || runs.length >= MAX_RUNS}>
           Save current run
+        </button>
+        <button type="button" className="flow-run-button" onClick={exportCsv} disabled={runs.length === 0}>
+          Export CSV
         </button>
         {runs.length > 0 && (
           <button type="button" className="flow-run-link" onClick={onClear}>Clear all</button>
