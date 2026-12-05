@@ -2,7 +2,8 @@ import type { FlowKind, Point2, SolverOutput } from "./types";
 import { reynolds } from "./types";
 
 /** Display time: chords of travel per second for each unit of freestream speed per chord of length. */
-export const DISPLAY_TIME_SCALE = 0.014;
+/** Chords of travel per second for each (m/s per m-chord). Tuned so 40 m/s is lively and 200+ m/s is clearly faster without breaking CFL. */
+export const DISPLAY_TIME_SCALE = 0.045;
 
 /**
  * The flow around a body on a cell-centred grid, in chord units (chord = 1).
@@ -218,9 +219,9 @@ export function buildFlowModel(solution: SolverOutput, kind: FlowKind): FlowFram
   const bTE = 0.5 * (deltaTE.upper + deltaTE.lower);
 
   const sign = alphaDeg >= 0 ? 1 : -1;
-  const exceed = clamp((Math.abs(alphaDeg) - 14) / 6, 0, 1);
+  const exceed = clamp((Math.abs(alphaDeg) - 11) / 7, 0, 1);
   const sepOn = solution.panel.separated && kind === "airfoil" && exceed > 0;
-  const gammaV = -sign * 0.2 * exceed;
+  const gammaV = -sign * (0.35 + 0.45 * exceed); // stronger stalled-side recirculation for visible wake
   // The separation vortex sits downstream of the body, in the wake, and does not act upstream of the body.
   let xMinBody = Infinity;
   let xMaxBody = -Infinity;
@@ -228,9 +229,9 @@ export function buildFlowModel(solution: SolverOutput, kind: FlowKind): FlowFram
     xMinBody = Math.min(xMinBody, p.x);
     xMaxBody = Math.max(xMaxBody, p.x);
   }
-  const xv = xMaxBody + 0.12;
-  const yv = te.y + sign * (0.1 + 0.03 * exceed);
-  const rc = 0.09;
+  const xv = xMaxBody + 0.18 + 0.12 * exceed;
+  const yv = te.y + sign * (0.14 + 0.08 * exceed);
+  const rc = 0.11 + 0.04 * exceed;
 
   const N = nx * ny;
   const U = new Float32Array(N);

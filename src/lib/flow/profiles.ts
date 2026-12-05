@@ -43,6 +43,54 @@ const LOCAL_FALLBACKS: FlowProfile[] = [
     source: "local",
   },
   {
+    id: "naca-0009",
+    slug: "naca-0009",
+    name: "NACA 0009",
+    kind: "airfoil",
+    family: "NACA 4-digit",
+    description: "Thin symmetric section. Early stall, low thickness drag.",
+    params: { naca: "0009", thickness: 0.09, camber: 0, camber_loc: 0 },
+    defaultChordM: 1,
+    tags: ["airfoil", "naca", "symmetric"],
+    source: "local",
+  },
+  {
+    id: "naca-0015",
+    slug: "naca-0015",
+    name: "NACA 0015",
+    kind: "airfoil",
+    family: "NACA 4-digit",
+    description: "Thicker symmetric section used on control surfaces and fins.",
+    params: { naca: "0015", thickness: 0.15, camber: 0, camber_loc: 0 },
+    defaultChordM: 1,
+    tags: ["airfoil", "naca", "symmetric"],
+    source: "local",
+  },
+  {
+    id: "naca-2415",
+    slug: "naca-2415",
+    name: "NACA 2415",
+    kind: "airfoil",
+    family: "NACA 4-digit",
+    description: "Cambered 15% section — training contrast to 2412.",
+    params: { naca: "2415", thickness: 0.15, camber: 0.02, camber_loc: 0.4 },
+    defaultChordM: 1,
+    tags: ["airfoil", "naca", "cambered"],
+    source: "local",
+  },
+  {
+    id: "naca-6409",
+    slug: "naca-6409",
+    name: "NACA 6409",
+    kind: "airfoil",
+    family: "NACA 4-digit",
+    description: "High-camber thin section (historical light aircraft).",
+    params: { naca: "6409", thickness: 0.09, camber: 0.06, camber_loc: 0.4 },
+    defaultChordM: 1,
+    tags: ["airfoil", "naca", "cambered"],
+    source: "local",
+  },
+  {
     id: "cylinder",
     slug: "cylinder",
     name: "Circular cylinder",
@@ -118,10 +166,10 @@ export async function loadFlowProfiles(): Promise<{
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true });
 
-    // Never leave the library on "Loading": after 8 seconds, show the built-in shapes instead.
+    // Never leave the library on "Loading": after 2.5 seconds, show the built-in shapes instead.
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error("Catalog request timed out")), 8000);
+      timer = setTimeout(() => reject(new Error("Catalog request timed out")), 2500);
     });
     let result;
     try {

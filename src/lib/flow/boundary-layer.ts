@@ -162,16 +162,37 @@ export function squireYoungCd(
 }
 
 /** Extra pressure-drag penalty when the panel speed shows separation-like recovery. */
+/**
+ * Smooth pressure-drag penalty from adverse surface-speed recovery.
+ * Uses continuous metrics only (no per-panel counting) so Cd does not
+ * zigzag between neighbouring angles.
+ */
 export function separationPressureCd(
   speedRatio: number[],
   alphaDeg: number,
   alreadySeparated: boolean,
 ): number {
-  let pen = 0;
+  if (!speedRatio.length) return alreadySeparated ? 0.02 : 0;
+  let maxDrop = 0;
+  let meanUe = 0;
+  for (let i = 0; i < speedRatio.length; i++) meanUe += Math.abs(speedRatio[i] ?? 0);
+  meanUe /= speedRatio.length;
   for (let i = 1; i < speedRatio.length; i++) {
-    const du = (speedRatio[i] ?? 0) - (speedRatio[i - 1] ?? 0);
-    if (du < -0.25 && (speedRatio[i] ?? 1) < 0.35) pen += 0.004;
+    const prev = Math.abs(speedRatio[i - 1] ?? 0);
+    const cur = Math.abs(speedRatio[i] ?? 0);
+    const drop = prev - cur; // positive = adverse
+    if (drop > maxDrop) maxDrop = drop;
   }
-  if (alreadySeparated) pen += 0.015 + 0.008 * Math.max(0, Math.abs(alphaDeg) - 12);
-  return Math.min(0.12, pen);
+  // Continuous 0..1 severity from the strongest local deceleration
+  const severity = Math.min(1, maxDrop / 0.55);
+  const alphaFactor = Math.min(1, Math.abs(alphaDeg) / 14);
+  let pen = 0.018 * severity * (0.35 + 0.65 * alphaFactor);
+  if (alreadySeparated) {
+    // Soft ramp past nominal stall onset — smooth in α
+    const over = Math.max(0, Math.abs(alphaDeg) - 12);
+    pen += 0.01 + 0.012 * Math.min(1, over / 8);
+  }
+  // Thin sections at low α keep a floor near pure friction Cd
+  if (Math.abs(alphaDeg) < 2 && severity < 0.15) pen *= 0.25;
+  return Math.min(0.09, pen);
 }

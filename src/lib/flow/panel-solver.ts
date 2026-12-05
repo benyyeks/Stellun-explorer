@@ -320,6 +320,38 @@ function sampleField(panels: Panel[], gamma: number[], surface: Point2[]): FlowF
 }
 
 /** Full solve. Same output shape as before, so the workspace, canvas and smoke code are unchanged. */
+
+/**
+ * Soft stall model for section lift (educational).
+ * Linear panel Cl is kept below the onset angle; above it Cl rolls off toward
+ * a residual value so charts do not show Cl = 2.2 at 20°.
+ * Onset ~12–15° depending on thickness (thicker stalls later slightly).
+ */
+export function applyStallModel(
+  clLinear: number,
+  alphaDeg: number,
+  thickness = 0.12,
+): { cl: number; separated: boolean; stallOnsetDeg: number } {
+  const t = Math.max(0.06, Math.min(0.24, thickness));
+  const onset = 11.5 + 20 * (t - 0.12); // ~11.5° at 12% thick
+  const a = Math.abs(alphaDeg);
+  const sign = clLinear >= 0 ? 1 : -1;
+  if (a <= onset) {
+    return { cl: clLinear, separated: false, stallOnsetDeg: onset };
+  }
+  // Cl at onset from linear slope estimate
+  const slope = Math.abs(alphaDeg) > 1e-6 ? clLinear / alphaDeg : 0;
+  const clOnset = slope * onset * (alphaDeg >= 0 ? 1 : -1);
+  const over = a - onset;
+  // Smooth cosine roll-off over ~10° past onset
+  const span = 10;
+  const w = Math.min(1, over / span);
+  const roll = 0.5 * (1 + Math.cos(Math.PI * w)); // 1 → 0
+  const residual = 0.35 * Math.abs(clOnset) * sign * (alphaDeg >= 0 ? 1 : -1);
+  const cl = clOnset * roll + residual * (1 - roll);
+  return { cl, separated: true, stallOnsetDeg: onset };
+}
+
 export function solveFlow(
   profile: FlowProfile,
   conditions: TunnelConditions,
@@ -341,13 +373,20 @@ export function solveFlow(
     gamma = solveCirculation(panels, isAirfoil);
     forces = forcesFromGamma(panels, gamma);
   }
-  const cl = isAirfoil ? forces.clCirc : 0;
+  let cl = isAirfoil ? forces.clCirc : 0;
   const cm = isAirfoil ? forces.cm : 0;
   const cp = forces.cp;
+  // Surface speed ratio ≈ |γ| for constant-strength vortex panels (V∞ = 1)
   const speedRatio = gamma.map((g) => Math.abs(g));
   const midpoints = panels.map((p) => ({ x: p.mx, y: p.my }));
   const code = String(profile.params["naca"] ?? "0012");
-  const separated = isBluff ? true : isAirfoil ? Math.abs(alphaDeg) > 14 : false;
+  const thickness = Number(profile.params["thickness"] ?? (parseInt(code.slice(2), 10) / 100) ?? 0.12) || 0.12;
+  let separated = isBluff;
+  if (isAirfoil) {
+    const stalled = applyStallModel(cl, alphaDeg, thickness);
+    cl = stalled.cl;
+    separated = stalled.separated;
+  }
 
   let cdEstimate = 0.01;
   let cdMethod = "fallback";
@@ -380,7 +419,7 @@ export function solveFlow(
       "Pressure: Cp = 1 − (γ/V∞)²; the pressure integral is used as a cross-check",
       "Pitching moment: Cm about c/4 from the pressure distribution (CCW contour)",
       "Drag: integral boundary layer with Squire–Young at the trailing edge, plus separation term (approximate)",
-      "Stall and separation are NOT predicted by the inviscid model; the separation flag is a heuristic",
+      "Stall: soft roll-off applied above section onset (~12°); inviscid panels alone do not stall",
       "2D section only; compressibility and wall corrections are not included",
     ],
   };

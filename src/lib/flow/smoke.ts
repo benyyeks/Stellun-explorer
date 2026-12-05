@@ -218,6 +218,11 @@ export function paintSmoke(s: Smoke, data: Uint8ClampedArray): void {
  * Number of substeps for one frame, so that no substep moves the smoke more than 0.8 of a cell.
  * Without this, fast flow moves the picture several cells per frame and the streams break up.
  */
+/**
+ * Substeps so no step crosses more than 0.8 of a cell.
+ * Hard-capped at 8 so one slow frame cannot freeze the page.
+ */
 export function substepCount(speed: number, dt: number, dx: number): number {
-  return Math.max(1, Math.ceil((Math.abs(speed) * dt) / (dx * 0.8)));
+  const need = Math.ceil((Math.abs(speed) * dt) / (Math.max(dx, 1e-9) * 0.8));
+  return Math.max(1, Math.min(8, need));
 }
