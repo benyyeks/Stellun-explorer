@@ -11,22 +11,48 @@ import {
 } from "@/lib/flow/types";
 import { LibraryPanel } from "./library-panel";
 import { EditorPanel } from "./editor-panel";
-import { CpChart } from "./cp-chart";
 import { RunCompare } from "./run-compare";
 import { addRun, makeRunRecord, type AirSettings, type RunRecord } from "@/lib/flow/compare";
 import { ImportPanel } from "./import-panel";
 import { TunnelCanvas } from "./tunnel-canvas";
+import { PlotDialog } from "./plot-dialog";
+import {
+  buildCpSeries,
+  buildSweepSeries,
+  type PlotAxis,
+  type SweepPoint,
+} from "@/lib/flow/plot-system";
 
-type Sweep = { a: number; cl: number; cd: number };
+type Sweep = { a: number; cl: number; cd: number; cm: number; ld: number; re: number; separated: boolean };
 
-/** Lift and drag across angle of attack, every 2 degrees (13 solves). */
+/** Coefficients across angle of attack (1° steps for smooth charts). */
 function runSweep(profile: FlowProfile, base: TunnelConditions): Sweep[] {
   const pts: Sweep[] = [];
-  for (let a = -8; a <= 16; a += 2) {
+  for (let a = -8; a <= 16; a += 1) {
     const o = solveFlow(profile, { ...base, alphaDeg: a }, { withField: false });
-    pts.push({ a, cl: o.panel.cl, cd: o.panel.cdEstimate });
+    pts.push({
+      a,
+      cl: o.panel.cl,
+      cd: o.panel.cdEstimate,
+      cm: o.panel.cm,
+      ld: o.panel.ld,
+      re: reynolds({ ...base, alphaDeg: a }),
+      separated: o.panel.separated,
+    });
   }
   return pts;
+}
+
+function toSweepPoints(s: Sweep[]): SweepPoint[] {
+  return s.map((p) => ({
+    alpha: p.a,
+    cl: p.cl,
+    cd: p.cd,
+    cm: p.cm,
+    ld: p.ld,
+    re: p.re,
+    separated: p.separated,
+  }));
 }
 
 export function FlowWorkspace() {
@@ -46,6 +72,7 @@ export function FlowWorkspace() {
   const [zoom, setZoom] = useState(1);
   const [runs, setRuns] = useState<RunRecord[]>([]);
   const [air, setAir] = useState<AirSettings>({ altitudeFt: 0, tempC: 15, humidityPct: 0 });
+  const [plotOpen, setPlotOpen] = useState(false);
 
   const onRun = (next: TunnelConditions, nextAir: AirSettings) => {
     setConditions(next);
@@ -143,7 +170,7 @@ export function FlowWorkspace() {
 
   return (
     <div className="flow-workspace">
-      <header className="flow-hero">
+      <header className="flow-hero flow-hero-banner">
         <p className="flow-kicker">Engineering lab</p>
         <h1>2D Flow Tunnel</h1>
         <p className="flow-lead">Set the angle, speed and air, then press Run simulation. The flow, the boundary layer and the wake update with each run.</p>
@@ -211,7 +238,9 @@ export function FlowWorkspace() {
           <div className="flow-telemetry glass glass-card">
             <div className="flow-telemetry-bar">
               <h2 className="flow-telemetry-title">Aerodynamic telemetry</h2>
-              
+              <button type="button" className="flow-plot-open" onClick={() => setPlotOpen(true)}>
+                Plot graph
+              </button>
             </div>
             {selected && solution ? (
               <>
@@ -242,29 +271,13 @@ export function FlowWorkspace() {
                   </div>
                 </dl>
 
-                <div className="flow-charts">
-                  <div className="flow-chart-wrap">
-                    <p className="flow-chart-label">
-                      Cl vs α{compare ? ` — A: ${selected.name} / B: ${compare.name}` : ""}
-                    </p>
-                    <ClAlphaChart
-                      sweepA={sweepA}
-                      sweepB={sweepB}
-                      alpha={conditions.alphaDeg}
-                      cl={solution.panel.cl}
-                    />
-                  </div>
-                  <div className="flow-chart-wrap">
-                    <p className="flow-chart-label">Drag polar (Cd vs Cl)</p>
-                    <PolarChart sweep={sweepA} cl={solution.panel.cl} cd={solution.panel.cdEstimate} />
-                  </div>
-                  <div className="flow-chart-wrap">
-                    <p className="flow-chart-label">Pressure coefficient, Cp vs x/c</p>
-                    <CpChart midpoints={solution.panel.midpoints} cp={solution.panel.cp} />
-                  </div>
-                </div>
-
-                
+                <p className="flow-note">
+                  Use <strong>Plot graph</strong> for Cl–α, drag polar, Cp, custom axes, legends and PNG/CSV export
+                  {compare ? " (includes A/B comparison series)." : "."}
+                </p>
+                {solution.panel.cdMethod ? (
+                  <p className="flow-cd-method">{solution.panel.cdMethod}</p>
+                ) : null}
               </>
             ) : (
               <p className="flow-empty">{solving ? "Solving…" : "Select a shape to run the tunnel."}</p>
@@ -280,69 +293,28 @@ export function FlowWorkspace() {
           />
         </section>
       </div>
+      <PlotDialog
+        open={plotOpen}
+        onClose={() => setPlotOpen(false)}
+        resolveSeries={(x: PlotAxis, y: PlotAxis) => {
+          if (x === "x_c" || y === "x_c" || x === "cp" || y === "cp") {
+            if (!solution) return [];
+            const s = buildCpSeries(solution.panel.midpoints, solution.panel.cp, selected?.name ?? "Cp");
+            if (x === "x_c" && y === "cp") return [s];
+            // swap if needed
+            return [{ ...s, points: s.points.map((p) => ({ x: p.y, y: p.x })) }];
+          }
+          const sweeps = [];
+          if (selected && sweepA.length) {
+            sweeps.push({ id: "a", label: selected.name, points: toSweepPoints(sweepA) });
+          }
+          if (compare && sweepB.length) {
+            sweeps.push({ id: "b", label: compare.name, points: toSweepPoints(sweepB) });
+          }
+          return buildSweepSeries(sweeps, x, y);
+        }}
+      />
     </div>
   );
 }
 
-function ClAlphaChart({
-  sweepA,
-  sweepB,
-  alpha,
-  cl,
-}: {
-  sweepA: { a: number; cl: number }[];
-  sweepB: { a: number; cl: number }[];
-  alpha: number;
-  cl: number;
-}) {
-  const w = 340;
-  const h = 130;
-  const pad = { l: 30, r: 10, t: 10, b: 22 };
-  const minA = -8, maxA = 16, minCl = -0.8, maxCl = 2.0;
-  const x = (a: number) => pad.l + ((a - minA) / (maxA - minA)) * (w - pad.l - pad.r);
-  const y = (c: number) => pad.t + (1 - (c - minCl) / (maxCl - minCl)) * (h - pad.t - pad.b);
-  const path = (sweep: { a: number; cl: number }[]) =>
-    sweep.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.a).toFixed(1)} ${y(p.cl).toFixed(1)}`).join(" ");
-  return (
-    <svg className="flow-chart" viewBox={`0 0 ${w} ${h}`} width="100%" height={h}>
-      <line x1={pad.l} x2={w - pad.r} y1={y(0)} y2={y(0)} stroke="rgba(148,163,184,0.35)" />
-      <line x1={x(0)} x2={x(0)} y1={pad.t} y2={h - pad.b} stroke="rgba(148,163,184,0.35)" />
-      <path d={path(sweepA)} fill="none" stroke="#38bdf8" strokeWidth="2" />
-      {sweepB.length > 0 ? (
-        <path d={path(sweepB)} fill="none" stroke="#fbbf24" strokeWidth="2" strokeDasharray="4 3" />
-      ) : null}
-      <circle cx={x(alpha)} cy={y(cl)} r={4} fill="#38bdf8" stroke="#fff" strokeWidth="1.2" />
-      <text x={pad.l} y={h - 4} fill="rgba(148,163,184,0.8)" fontSize="10">−8°</text>
-      <text x={w - pad.r - 18} y={h - 4} fill="rgba(148,163,184,0.8)" fontSize="10">16°</text>
-    </svg>
-  );
-}
-
-function PolarChart({
-  sweep,
-  cl,
-  cd,
-}: {
-  sweep: { cl: number; cd: number }[];
-  cl: number;
-  cd: number;
-}) {
-  const w = 340;
-  const h = 130;
-  const pad = { l: 34, r: 10, t: 10, b: 22 };
-  const minCd = 0, maxCd = 0.12, minCl = -0.8, maxCl = 2.0;
-  const x = (c: number) => pad.l + ((Math.min(maxCd, c) - minCd) / (maxCd - minCd)) * (w - pad.l - pad.r);
-  const y = (c: number) => pad.t + (1 - (c - minCl) / (maxCl - minCl)) * (h - pad.t - pad.b);
-  const d = sweep
-    .map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.cd).toFixed(1)} ${y(p.cl).toFixed(1)}`)
-    .join(" ");
-  return (
-    <svg className="flow-chart" viewBox={`0 0 ${w} ${h}`} width="100%" height={h}>
-      <line x1={pad.l} x2={w - pad.r} y1={y(0)} y2={y(0)} stroke="rgba(148,163,184,0.35)" />
-      <line x1={pad.l} x2={pad.l} y1={pad.t} y2={h - pad.b} stroke="rgba(148,163,184,0.35)" />
-      <path d={d} fill="none" stroke="#fbbf24" strokeWidth="2" />
-      <circle cx={x(cd)} cy={y(cl)} r={4} fill="#fbbf24" stroke="#fff" strokeWidth="1.2" />
-      <text x={pad.l} y={h - 4} fill="rgba(148,163,184,0.8)" fontSize="10">Cd</text>
-    </svg>
-  );
-}

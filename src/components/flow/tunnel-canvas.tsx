@@ -31,7 +31,15 @@ import { substepCount } from "@/lib/flow/smoke";
 const TRANSITION_MS = 1100;
 const PARTICLE_COUNT = 1100;
 /** Display speed limit in chords per second. Faster flow would be drawn with more than a cell of motion per step. */
-const SPEED_CAP = 2.5;
+/** Soft display ceiling (chords/s). Physical speed still maps proportionally below this. */
+const SPEED_CAP = 6.0;
+/** Map solver speed to a display speed that stays distinct across the tunnel range. */
+function displaySpeed(raw: number): number {
+  // Soft saturation: high speeds still grow, but CFL stays manageable
+  const cap = SPEED_CAP;
+  const shaped = cap * (1 - Math.exp(-Math.max(0, raw) / 2.8));
+  return Math.min(cap, shaped);
+}
 /** View centre (chord units) and half-width at zoom 1. The view is the same size as the flow field. */
 const VIEW_CX = 0.6;
 const VIEW_HALF_W = 1.9;
@@ -274,7 +282,7 @@ export function TunnelCanvas({ solution, kind, profileName, visualization, showS
       const box: Box = { x0: cur.x0, x1: cur.x0 + cur.nx * cur.dx, y0: cur.y0, y1: cur.y0 + cur.ny * cur.dy };
       const rows = streamRows(box.y0, box.y1);
 
-      const speedVis = Math.min(cur.speed, SPEED_CAP);
+      const speedVis = displaySpeed(cur.speed);
       const nSub = substepCount(speedVis, dt, g.dx);
       const dtSub = dt / nSub;
       let sm: Smoke | null = smokeRef.current;
