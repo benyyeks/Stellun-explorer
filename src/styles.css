@@ -11358,8 +11358,7 @@ html:has(main.ask-page) .site-footer {
 #flow-tunnel-view { scroll-margin-top: calc(var(--header-h, 68px) + 16px); }
 @media (prefers-reduced-motion: reduce) { .flow-switch-knob { transition: none; } }
 
-
-/* --- Flow lab: full-bleed banner + plot builder --- */
+/* --- Flow lab: full-bleed banner + glass plot builder --- */
 .flow-hero-banner {
   position: relative;
   left: 50%;
@@ -11368,36 +11367,54 @@ html:has(main.ask-page) .site-footer {
   margin-right: -50vw;
   width: 100vw;
   box-sizing: border-box;
-  padding: 32px 20px 28px;
-  background: linear-gradient(135deg, #1e3a5f 0%, #1f3555 45%, #0f2744 100%);
-  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
-  color: #eef2f9;
+  padding: 36px 20px 30px;
+  background: var(--accent-panel-solid, #1f3555);
+  border-bottom: 1px solid var(--accent-panel-border, rgba(255, 255, 255, 0.16));
+  color: var(--accent-panel-text, #eef2f9);
 }
-.flow-hero-banner .flow-kicker { color: #7dd3fc; }
-.flow-hero-banner h1 { color: #f8fafc; }
-.flow-hero-banner .flow-lead { color: rgba(226, 232, 240, 0.82); max-width: 70ch; margin-left: auto; margin-right: auto; }
-.flow-hero-banner h1,
 .flow-hero-banner .flow-kicker {
+  color: var(--color-accent-strong, #a9bee3);
+  text-align: center;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.flow-hero-banner h1 {
+  color: var(--accent-panel-text, #f8fafc);
+  text-align: center;
+  margin: 0.35rem 0 0.5rem;
+}
+.flow-hero-banner .flow-lead {
+  color: var(--accent-panel-text-muted, rgba(238, 242, 249, 0.74));
+  max-width: 70ch;
+  margin: 0 auto;
   text-align: center;
 }
-.flow-hero-banner .flow-lead { text-align: center; }
 
 .flow-plot-open {
   border-radius: 999px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.12);
-  color: #7dd3fc;
+  border: 1px solid var(--color-border-strong, rgba(0, 0, 0, 0.12));
+  background: var(--color-accent-soft, rgba(140, 165, 214, 0.14));
+  color: var(--color-accent-strong, #3d5a80);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
-  padding: 6px 12px;
+  padding: 6px 14px;
+  min-height: 40px;
   cursor: pointer;
 }
+.flow-plot-open:hover {
+  border-color: var(--color-accent, #8ca5d6);
+}
+
 .flow-plot-overlay {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(15, 18, 24, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -11406,55 +11423,78 @@ html:has(main.ask-page) .site-footer {
 @media (min-width: 720px) {
   .flow-plot-overlay {
     align-items: center;
+    padding: 24px;
   }
 }
+
 .flow-plot-modal {
   width: min(640px, 100%);
   max-height: min(92dvh, 900px);
   overflow: auto;
-  border-radius: 16px 16px 12px 12px;
-  background: #0f172a;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  padding: 16px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  border-radius: 18px;
+  padding: 18px 18px 20px;
 }
 .flow-plot-modal-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
-.flow-plot-modal-head h2 { margin: 0; font-size: 1.05rem; color: #f1f5f9; }
+.flow-plot-modal-head h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
 .flow-plot-close {
   border: none;
   background: transparent;
-  color: #94a3b8;
-  font-size: 1.5rem;
+  color: var(--color-text-muted);
+  font-size: 1.6rem;
   line-height: 1;
   cursor: pointer;
   padding: 4px 8px;
+  border-radius: 8px;
 }
-.flow-plot-builder { display: grid; gap: 10px; margin-bottom: 14px; }
-.flow-plot-xy { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.flow-plot-close:hover {
+  color: var(--color-text);
+  background: var(--color-accent-soft);
+}
+
+.flow-plot-builder {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.flow-plot-xy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .flow-plot-xy { grid-template-columns: 1fr; }
+}
 .flow-plot-builder select {
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: #1e293b;
-  color: #e2e8f0;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--color-border-strong);
+  background: rgba(var(--surface-rgb), var(--surface-alpha-strong));
+  color: var(--color-text);
   font: inherit;
-  padding: 10px 12px;
+  padding: 11px 12px;
   min-height: 44px;
+}
+.flow-plot-builder select:disabled {
+  opacity: 0.65;
 }
 .flow-plot-run {
-  border-radius: 12px;
-  border: none;
-  background: #2563eb;
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  padding: 12px 16px;
+  width: 100%;
   min-height: 44px;
-  cursor: pointer;
+}
+
+.flow-plot-chart {
+  padding: 12px 12px 14px;
+  margin-top: 4px;
 }
 .flow-plot-toolbar {
   display: flex;
@@ -11464,22 +11504,48 @@ html:has(main.ask-page) .site-footer {
   gap: 8px;
   margin-bottom: 8px;
 }
-.flow-plot-title { font-weight: 600; color: #e2e8f0; font-size: 0.9rem; }
-.flow-plot-export { display: flex; gap: 8px; }
-.flow-plot-export button {
-  border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: #1e293b;
-  color: #cbd5e1;
-  font: inherit;
-  font-size: 0.78rem;
-  padding: 8px 10px;
-  min-height: 40px;
-  cursor: pointer;
+.flow-plot-title {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 0.9rem;
 }
-.flow-plot-svg { display: block; width: 100%; height: auto; border-radius: 12px; }
+.flow-plot-export {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.flow-plot-export .btn {
+  min-height: 40px;
+  font-size: 0.78rem;
+}
+.flow-plot-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: rgba(var(--surface-rgb), 0.35);
+}
+.flow-plot-grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+.flow-plot-tick {
+  fill: var(--color-text-faint);
+  font-size: 10px;
+  font-family: inherit;
+}
+.flow-plot-axis-label {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+  font-family: inherit;
+}
+.flow-plot-legend {
+  fill: var(--color-text-soft, var(--color-text-muted));
+  font-size: 11px;
+  font-family: inherit;
+}
 .flow-cd-method {
   margin: 8px 0 0;
   font-size: 0.75rem;
-  color: var(--color-text-faint, #64748b);
+  color: var(--color-text-faint);
 }
