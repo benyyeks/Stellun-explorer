@@ -1,5 +1,6 @@
 /**
- * Plot builder dialog — presets + custom X/Y, then Plot creates the chart.
+ * Plot builder — presets + custom X/Y.
+ * Uses STELLUN glass panels and shared field/button styles.
  */
 import { useMemo, useState } from "react";
 import {
@@ -17,7 +18,6 @@ const AXES: PlotAxis[] = ["alpha", "cl", "cd", "cm", "ld", "re", "cp", "x_c"];
 type Props = {
   open: boolean;
   onClose: () => void;
-  /** Build series for a chosen X/Y (caller owns data). */
   resolveSeries: (x: PlotAxis, y: PlotAxis) => PlotSeries[];
 };
 
@@ -47,7 +47,10 @@ export function PlotDialog({ open, onClose, resolveSeries }: Props) {
   const onPlot = () => {
     const series = resolveSeries(xAxis, yAxis);
     setSpec({
-      title: presetId === "custom" ? `${AXIS_META[yAxis].label} vs ${AXIS_META[xAxis].label}` : preset.label,
+      title:
+        presetId === "custom"
+          ? `${AXIS_META[yAxis].label} vs ${AXIS_META[xAxis].label}`
+          : preset.label,
       xAxis,
       yAxis,
       xLabel: AXIS_META[xAxis].label,
@@ -58,9 +61,12 @@ export function PlotDialog({ open, onClose, resolveSeries }: Props) {
 
   return (
     <div className="flow-plot-overlay" role="dialog" aria-modal="true" aria-label="Plot builder">
-      <div className="flow-plot-modal">
+      <div className="flow-plot-modal glass glass-card">
         <div className="flow-plot-modal-head">
-          <h2>Plot graph</h2>
+          <div>
+            <p className="flow-kicker" style={{ margin: 0 }}>Engineering lab</p>
+            <h2>Plot graph</h2>
+          </div>
           <button type="button" className="flow-plot-close" onClick={onClose} aria-label="Close">
             ×
           </button>
@@ -69,10 +75,7 @@ export function PlotDialog({ open, onClose, resolveSeries }: Props) {
         <div className="flow-plot-builder">
           <label className="flow-field">
             <span>Preset</span>
-            <select
-              value={presetId}
-              onChange={(e) => onPickPreset(e.target.value as PlotPresetId)}
-            >
+            <select value={presetId} onChange={(e) => onPickPreset(e.target.value as PlotPresetId)}>
               {PLOT_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.label}
@@ -84,40 +87,38 @@ export function PlotDialog({ open, onClose, resolveSeries }: Props) {
             {preset.description}
           </p>
 
-          {(presetId === "custom" || true) && (
-            <div className="flow-plot-xy">
-              <label className="flow-field">
-                <span>X axis</span>
-                <select
-                  value={xAxis}
-                  disabled={presetId !== "custom"}
-                  onChange={(e) => setXAxis(e.target.value as PlotAxis)}
-                >
-                  {AXES.map((a) => (
-                    <option key={a} value={a}>
-                      {AXIS_META[a].label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flow-field">
-                <span>Y axis</span>
-                <select
-                  value={yAxis}
-                  disabled={presetId !== "custom"}
-                  onChange={(e) => setYAxis(e.target.value as PlotAxis)}
-                >
-                  {AXES.map((a) => (
-                    <option key={a} value={a}>
-                      {AXIS_META[a].label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
+          <div className="flow-plot-xy">
+            <label className="flow-field">
+              <span>X axis</span>
+              <select
+                value={xAxis}
+                disabled={presetId !== "custom"}
+                onChange={(e) => setXAxis(e.target.value as PlotAxis)}
+              >
+                {AXES.map((a) => (
+                  <option key={a} value={a}>
+                    {AXIS_META[a].label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flow-field">
+              <span>Y axis</span>
+              <select
+                value={yAxis}
+                disabled={presetId !== "custom"}
+                onChange={(e) => setYAxis(e.target.value as PlotAxis)}
+              >
+                {AXES.map((a) => (
+                  <option key={a} value={a}>
+                    {AXIS_META[a].label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
-          <button type="button" className="flow-plot-run" onClick={onPlot}>
+          <button type="button" className="btn btn-primary flow-plot-run" onClick={onPlot}>
             Plot
           </button>
         </div>

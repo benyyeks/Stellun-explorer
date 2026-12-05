@@ -1,7 +1,8 @@
 /**
- * SVG chart with axes, legend, hover cursor, and PNG/CSV export.
+ * SVG chart with axes, legend, and PNG/CSV export.
+ * Colours follow STELLUN accent / highlight tokens for light and dark mode.
  */
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { AXIS_META, type PlotAxis, type PlotSeries } from "@/lib/flow/plot-system";
 
 type Props = {
@@ -13,12 +14,11 @@ type Props = {
 
 export function PlotChart({ title, xAxis, yAxis, series }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const [hover, setHover] = useState<{ x: number; y: number; label: string } | null>(null);
 
   const layout = useMemo(() => {
     const w = 520;
     const h = 320;
-    const pad = { l: 52, r: 16, t: 28, b: 42 };
+    const pad = { l: 54, r: 18, t: 32, b: 44 };
     let minX = Infinity,
       maxX = -Infinity,
       minY = Infinity,
@@ -37,7 +37,6 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
       minY = 0;
       maxY = 1;
     }
-    // padding
     const dx = (maxX - minX) * 0.06 || 0.1;
     const dy = (maxY - minY) * 0.08 || 0.1;
     minX -= dx;
@@ -50,7 +49,7 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
       invertY
         ? pad.t + ((y - minY) / (maxY - minY || 1)) * (h - pad.t - pad.b)
         : pad.t + (1 - (y - minY) / (maxY - minY || 1)) * (h - pad.t - pad.b);
-    return { w, h, pad, minX, maxX, minY, maxY, xTo, yTo, invertY };
+    return { w, h, pad, minX, maxX, minY, maxY, xTo, yTo };
   }, [series, yAxis]);
 
   const exportPng = () => {
@@ -66,7 +65,8 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
       canvas.height = layout.h * 2;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      ctx.fillStyle = "#0b1220";
+      // Match page surface (dark-ish lab)
+      ctx.fillStyle = "#1c1a15";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.scale(2, 2);
       ctx.drawImage(img, 0, 0);
@@ -82,9 +82,7 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
   const exportCsv = () => {
     const rows = ["series,x,y"];
     for (const s of series) {
-      for (const p of s.points) {
-        rows.push(`"${s.label}",${p.x},${p.y}`);
-      }
+      for (const p of s.points) rows.push(`"${s.label}",${p.x},${p.y}`);
     }
     const blob = new Blob([rows.join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
@@ -98,14 +96,14 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
   const yTicks = 5;
 
   return (
-    <div className="flow-plot-chart">
+    <div className="flow-plot-chart glass glass-card">
       <div className="flow-plot-toolbar">
         <span className="flow-plot-title">{title}</span>
         <div className="flow-plot-export">
-          <button type="button" onClick={exportPng}>
+          <button type="button" className="btn btn-ghost" onClick={exportPng}>
             Export PNG
           </button>
-          <button type="button" onClick={exportCsv}>
+          <button type="button" className="btn btn-ghost" onClick={exportCsv}>
             Export CSV
           </button>
         </div>
@@ -118,15 +116,14 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
         role="img"
         aria-label={title}
       >
-        <rect x={0} y={0} width={w} height={h} fill="#0b1220" rx="12" />
-        {/* grid */}
+        <rect x={0} y={0} width={w} height={h} fill="transparent" rx="12" />
         {Array.from({ length: xTicks + 1 }, (_, i) => {
           const xv = minX + ((maxX - minX) * i) / xTicks;
           const X = xTo(xv);
           return (
             <g key={`xg${i}`}>
-              <line x1={X} x2={X} y1={pad.t} y2={h - pad.b} stroke="rgba(148,163,184,0.12)" />
-              <text x={X} y={h - 14} textAnchor="middle" fill="rgba(148,163,184,0.75)" fontSize="10">
+              <line x1={X} x2={X} y1={pad.t} y2={h - pad.b} className="flow-plot-grid" />
+              <text x={X} y={h - 16} textAnchor="middle" className="flow-plot-tick">
                 {formatTick(xv)}
               </text>
             </g>
@@ -137,15 +134,14 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
           const Y = yTo(yv);
           return (
             <g key={`yg${i}`}>
-              <line x1={pad.l} x2={w - pad.r} y1={Y} y2={Y} stroke="rgba(148,163,184,0.12)" />
-              <text x={pad.l - 6} y={Y + 3} textAnchor="end" fill="rgba(148,163,184,0.75)" fontSize="10">
+              <line x1={pad.l} x2={w - pad.r} y1={Y} y2={Y} className="flow-plot-grid" />
+              <text x={pad.l - 6} y={Y + 3} textAnchor="end" className="flow-plot-tick">
                 {formatTick(yv)}
               </text>
             </g>
           );
         })}
-        {/* axes labels */}
-        <text x={w / 2} y={h - 4} textAnchor="middle" fill="rgba(226,232,240,0.7)" fontSize="11">
+        <text x={w / 2} y={h - 4} textAnchor="middle" className="flow-plot-axis-label">
           {AXIS_META[xAxis].label}
           {AXIS_META[xAxis].unit !== "—" ? ` (${AXIS_META[xAxis].unit})` : ""}
         </text>
@@ -153,13 +149,11 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
           x={14}
           y={h / 2}
           textAnchor="middle"
-          fill="rgba(226,232,240,0.7)"
-          fontSize="11"
+          className="flow-plot-axis-label"
           transform={`rotate(-90 14 ${h / 2})`}
         >
           {AXIS_META[yAxis].label}
         </text>
-        {/* series */}
         {series.map((s) => {
           const d = s.points
             .map((p, i) => `${i === 0 ? "M" : "L"} ${xTo(p.x).toFixed(2)} ${yTo(p.y).toFixed(2)}`)
@@ -170,26 +164,30 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
               d={d}
               fill="none"
               stroke={s.color}
-              strokeWidth={2.2}
+              strokeWidth={2.4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
               strokeDasharray={s.dashed ? "5 4" : undefined}
             />
           );
         })}
-        {/* legend */}
         {series.map((s, i) => (
-          <g key={`leg${s.id}`} transform={`translate(${pad.l + i * 110}, 14)`}>
-            <line x1={0} x2={16} y1={0} y2={0} stroke={s.color} strokeWidth={2.5} strokeDasharray={s.dashed ? "4 3" : undefined} />
-            <text x={20} y={4} fill="rgba(226,232,240,0.85)" fontSize="11">
+          <g key={`leg${s.id}`} transform={`translate(${pad.l + i * 120}, 16)`}>
+            <line
+              x1={0}
+              x2={18}
+              y1={0}
+              y2={0}
+              stroke={s.color}
+              strokeWidth={2.5}
+              strokeDasharray={s.dashed ? "4 3" : undefined}
+            />
+            <text x={22} y={4} className="flow-plot-legend">
               {s.label}
             </text>
           </g>
         ))}
       </svg>
-      {hover ? (
-        <p className="flow-plot-hover">
-          {hover.label}: ({hover.x.toFixed(3)}, {hover.y.toFixed(3)})
-        </p>
-      ) : null}
     </div>
   );
 }

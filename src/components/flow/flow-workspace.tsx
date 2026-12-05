@@ -28,7 +28,7 @@ type Sweep = { a: number; cl: number; cd: number; cm: number; ld: number; re: nu
 /** Coefficients across angle of attack (1° steps for smooth charts). */
 function runSweep(profile: FlowProfile, base: TunnelConditions): Sweep[] {
   const pts: Sweep[] = [];
-  for (let a = -8; a <= 16; a += 1) {
+  for (let a = -8; a <= 16; a += 2) {
     const o = solveFlow(profile, { ...base, alphaDeg: a }, { withField: false });
     pts.push({
       a,
@@ -304,7 +304,7 @@ export function FlowWorkspace() {
             // swap if needed
             return [{ ...s, points: s.points.map((p) => ({ x: p.y, y: p.x })) }];
           }
-          const sweeps = [];
+          const sweeps: { id: string; label: string; points: SweepPoint[] }[] = [];
           if (selected && sweepA.length) {
             sweeps.push({ id: "a", label: selected.name, points: toSweepPoints(sweepA) });
           }
