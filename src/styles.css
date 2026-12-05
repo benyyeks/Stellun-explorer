@@ -11268,9 +11268,17 @@ html:has(main.ask-page) .site-footer {
   font-variant-numeric: tabular-nums;
 }
 .flow-readout-kpi dd { font-size: 1.15rem; }
-.flow-kpi-sky { color: #38bdf8 !important; }
-.flow-kpi-amber { color: #fbbf24 !important; }
-.flow-kpi-emerald { color: #34d399 !important; }
+.flow-kpi-value {
+  color: #ffffff !important;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .flow-kpi-value {
+    color: var(--color-text, #1a1814) !important;
+  }
+}
+.flow-kpi-danger {
+  color: var(--color-danger, #e0806e) !important;
+}
 .flow-cd-method {
   margin: 8px 0 0;
   font-size: 0.75rem;
@@ -11392,48 +11400,44 @@ html:has(main.ask-page) .site-footer {
   text-align: center;
 }
 
-.flow-plot-open {
-  border-radius: 999px;
-  border: 1px solid var(--color-border-strong, rgba(0, 0, 0, 0.12));
-  background: var(--color-accent-soft, rgba(140, 165, 214, 0.14));
-  color: var(--color-accent-strong, #3d5a80);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 6px 14px;
-  min-height: 40px;
-  cursor: pointer;
-}
-.flow-plot-open:hover {
-  border-color: var(--color-accent, #8ca5d6);
-}
+/* Plot graph uses .btn.btn-primary.btn-sm — no special chip style */
 
 .flow-plot-overlay {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(15, 18, 24, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(15, 18, 24, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 12px;
-}
-@media (min-width: 720px) {
-  .flow-plot-overlay {
-    align-items: center;
-    padding: 24px;
-  }
+  padding: 16px;
 }
 
 .flow-plot-modal {
   width: min(640px, 100%);
-  max-height: min(92dvh, 900px);
+  max-height: min(90dvh, 900px);
   overflow: auto;
   border-radius: 18px;
   padding: 18px 18px 20px;
+  margin: auto;
 }
+
+/* Covered glass: opaque enough to hide page content behind the sheet */
+.flow-plot-modal-solid.glass {
+  background: rgba(var(--surface-rgb), 0.94) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-glass-hover, 0 18px 54px rgba(0, 0, 0, 0.5));
+}
+@media (prefers-color-scheme: dark) {
+  .flow-plot-modal-solid.glass {
+    background: rgba(28, 26, 21, 0.96) !important;
+  }
+}
+
 .flow-plot-modal-head {
   display: flex;
   align-items: flex-start;
@@ -11523,7 +11527,7 @@ html:has(main.ask-page) .site-footer {
   width: 100%;
   height: auto;
   border-radius: 12px;
-  background: rgba(var(--surface-rgb), 0.35);
+  background: #1c1a15;
 }
 .flow-plot-grid {
   stroke: var(--color-border);
