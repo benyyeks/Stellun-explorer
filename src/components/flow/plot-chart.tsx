@@ -1,6 +1,6 @@
 /**
  * SVG chart with axes, legend, and PNG/CSV export.
- * Colours follow STELLUN accent / highlight tokens for light and dark mode.
+ * Export embeds colours so PNG is full-frame (not cropped).
  */
 import { useMemo, useRef } from "react";
 import { AXIS_META, type PlotAxis, type PlotSeries } from "@/lib/flow/plot-system";
@@ -12,13 +12,18 @@ type Props = {
   series: PlotSeries[];
 };
 
+const BG = "#1c1a15";
+const GRID = "rgba(255,250,240,0.12)";
+const TICK = "rgba(179,172,157,0.9)";
+const LABEL = "rgba(239,236,228,0.78)";
+
 export function PlotChart({ title, xAxis, yAxis, series }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const layout = useMemo(() => {
-    const w = 520;
-    const h = 320;
-    const pad = { l: 54, r: 18, t: 32, b: 44 };
+    const w = 640;
+    const h = 400;
+    const pad = { l: 58, r: 20, t: 36, b: 48 };
     let minX = Infinity,
       maxX = -Infinity,
       minY = Infinity,
@@ -55,26 +60,38 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
   const exportPng = () => {
     const svg = svgRef.current;
     if (!svg) return;
-    const xml = new XMLSerializer().serializeToString(svg);
+    const { w, h } = layout;
+    // Clone and force explicit pixel size so raster is not cropped
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute("width", String(w));
+    clone.setAttribute("height", String(h));
+    clone.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    // Solid background rect already in SVG; ensure xmlns
+    if (!clone.getAttribute("xmlns")) {
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    }
+    const xml = new XMLSerializer().serializeToString(clone);
     const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = () => {
+      const scale = 2;
       const canvas = document.createElement("canvas");
-      canvas.width = layout.w * 2;
-      canvas.height = layout.h * 2;
+      canvas.width = w * scale;
+      canvas.height = h * scale;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      // Match page surface (dark-ish lab)
-      ctx.fillStyle = "#1c1a15";
+      ctx.fillStyle = BG;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.scale(2, 2);
-      ctx.drawImage(img, 0, 0);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
       const a = document.createElement("a");
       a.download = `${title.replace(/\s+/g, "_").toLowerCase()}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
     };
     img.src = url;
   };
@@ -96,14 +113,14 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
   const yTicks = 5;
 
   return (
-    <div className="flow-plot-chart glass glass-card">
+    <div className="flow-plot-chart">
       <div className="flow-plot-toolbar">
         <span className="flow-plot-title">{title}</span>
         <div className="flow-plot-export">
-          <button type="button" className="btn btn-ghost" onClick={exportPng}>
+          <button type="button" className="btn btn-sm" onClick={exportPng}>
             Export PNG
           </button>
-          <button type="button" className="btn btn-ghost" onClick={exportCsv}>
+          <button type="button" className="btn btn-sm" onClick={exportCsv}>
             Export CSV
           </button>
         </div>
@@ -115,15 +132,16 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
         width="100%"
         role="img"
         aria-label={title}
+        xmlns="http://www.w3.org/2000/svg"
       >
-        <rect x={0} y={0} width={w} height={h} fill="transparent" rx="12" />
+        <rect x={0} y={0} width={w} height={h} fill={BG} rx="12" />
         {Array.from({ length: xTicks + 1 }, (_, i) => {
           const xv = minX + ((maxX - minX) * i) / xTicks;
           const X = xTo(xv);
           return (
             <g key={`xg${i}`}>
-              <line x1={X} x2={X} y1={pad.t} y2={h - pad.b} className="flow-plot-grid" />
-              <text x={X} y={h - 16} textAnchor="middle" className="flow-plot-tick">
+              <line x1={X} x2={X} y1={pad.t} y2={h - pad.b} stroke={GRID} strokeWidth={1} />
+              <text x={X} y={h - 18} textAnchor="middle" fill={TICK} fontSize={11} fontFamily="system-ui,sans-serif">
                 {formatTick(xv)}
               </text>
             </g>
@@ -134,23 +152,32 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
           const Y = yTo(yv);
           return (
             <g key={`yg${i}`}>
-              <line x1={pad.l} x2={w - pad.r} y1={Y} y2={Y} className="flow-plot-grid" />
-              <text x={pad.l - 6} y={Y + 3} textAnchor="end" className="flow-plot-tick">
+              <line x1={pad.l} x2={w - pad.r} y1={Y} y2={Y} stroke={GRID} strokeWidth={1} />
+              <text x={pad.l - 8} y={Y + 4} textAnchor="end" fill={TICK} fontSize={11} fontFamily="system-ui,sans-serif">
                 {formatTick(yv)}
               </text>
             </g>
           );
         })}
-        <text x={w / 2} y={h - 4} textAnchor="middle" className="flow-plot-axis-label">
+        <text
+          x={w / 2}
+          y={h - 6}
+          textAnchor="middle"
+          fill={LABEL}
+          fontSize={12}
+          fontFamily="system-ui,sans-serif"
+        >
           {AXIS_META[xAxis].label}
           {AXIS_META[xAxis].unit !== "—" ? ` (${AXIS_META[xAxis].unit})` : ""}
         </text>
         <text
-          x={14}
+          x={16}
           y={h / 2}
           textAnchor="middle"
-          className="flow-plot-axis-label"
-          transform={`rotate(-90 14 ${h / 2})`}
+          fill={LABEL}
+          fontSize={12}
+          fontFamily="system-ui,sans-serif"
+          transform={`rotate(-90 16 ${h / 2})`}
         >
           {AXIS_META[yAxis].label}
         </text>
@@ -164,25 +191,25 @@ export function PlotChart({ title, xAxis, yAxis, series }: Props) {
               d={d}
               fill="none"
               stroke={s.color}
-              strokeWidth={2.4}
+              strokeWidth={2.5}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeDasharray={s.dashed ? "5 4" : undefined}
+              strokeDasharray={s.dashed ? "6 5" : undefined}
             />
           );
         })}
         {series.map((s, i) => (
-          <g key={`leg${s.id}`} transform={`translate(${pad.l + i * 120}, 16)`}>
+          <g key={`leg${s.id}`} transform={`translate(${pad.l + i * 130}, 18)`}>
             <line
               x1={0}
-              x2={18}
+              x2={20}
               y1={0}
               y2={0}
               stroke={s.color}
               strokeWidth={2.5}
               strokeDasharray={s.dashed ? "4 3" : undefined}
             />
-            <text x={22} y={4} className="flow-plot-legend">
+            <text x={24} y={4} fill={LABEL} fontSize={12} fontFamily="system-ui,sans-serif">
               {s.label}
             </text>
           </g>

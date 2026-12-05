@@ -238,7 +238,7 @@ export function FlowWorkspace() {
           <div className="flow-telemetry glass glass-card">
             <div className="flow-telemetry-bar">
               <h2 className="flow-telemetry-title">Aerodynamic telemetry</h2>
-              <button type="button" className="flow-plot-open" onClick={() => setPlotOpen(true)}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setPlotOpen(true)}>
                 Plot graph
               </button>
             </div>
@@ -247,15 +247,17 @@ export function FlowWorkspace() {
                 <dl className="flow-readout flow-readout-kpi">
                   <div>
                     <dt>Cl</dt>
-                    <dd className="flow-kpi-sky">{solution.panel.cl.toFixed(3)}</dd>
+                    <dd className={solution.panel.separated ? "flow-kpi-danger" : "flow-kpi-value"}>
+                      {solution.panel.cl.toFixed(3)}
+                    </dd>
                   </div>
                   <div>
                     <dt>Cd</dt>
-                    <dd className="flow-kpi-amber">{solution.panel.cdEstimate.toFixed(4)}</dd>
+                    <dd className="flow-kpi-value">{solution.panel.cdEstimate.toFixed(4)}</dd>
                   </div>
                   <div>
                     <dt>L/D</dt>
-                    <dd className="flow-kpi-emerald">{solution.panel.ld.toFixed(1)}</dd>
+                    <dd className="flow-kpi-value">{solution.panel.ld.toFixed(1)}</dd>
                   </div>
                   <div>
                     <dt>Cm (c/4)</dt>

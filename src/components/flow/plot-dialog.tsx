@@ -61,7 +61,7 @@ export function PlotDialog({ open, onClose, resolveSeries }: Props) {
 
   return (
     <div className="flow-plot-overlay" role="dialog" aria-modal="true" aria-label="Plot builder">
-      <div className="flow-plot-modal glass glass-card">
+      <div className="flow-plot-modal flow-plot-modal-solid glass glass-card">
         <div className="flow-plot-modal-head">
           <div>
             <p className="flow-kicker" style={{ margin: 0 }}>Engineering lab</p>
